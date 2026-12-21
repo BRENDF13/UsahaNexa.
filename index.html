@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b3f">
+<title>UsahaNexa | Business Intelligence Workspace</title>
+<style>
+:root{--navy:#102b3f;--navy2:#173d53;--teal:#16877d;--teal2:#e8f5f2;--ink:#1c3443;--muted:#718391;--line:#e4ebef;--bg:#f3f6f8;--white:#fff;--red:#c45d55;--amber:#c18a3e;--green:#25866d;--shadow:0 8px 28px #17384b0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:252px;background:var(--navy);color:#d8e4e9;padding:21px 15px;display:flex;flex-direction:column;z-index:20;transition:.22s}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 9px 25px;color:#fff}.brand-mark{width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#29b3a2,#167c80);display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 6px 18px #0b171f55}.brand strong{font-size:16px;letter-spacing:.2px}.brand small{display:block;color:#91aab7;font-size:9px;letter-spacing:1.1px;margin-top:3px}
+.nav-caption{font-size:9px;letter-spacing:1.3px;color:#7893a1;font-weight:800;padding:13px 10px 7px}.nav{display:flex;flex-direction:column;gap:4px}.nav button{border:0;background:transparent;color:#b6c9d2;text-align:left;padding:11px 12px;border-radius:9px;font-size:12px;font-weight:650;display:flex;align-items:center;gap:11px}.nav button span{width:19px;text-align:center;font-size:15px}.nav button.active,.nav button:hover{background:#21495b;color:#fff}.nav button.active{box-shadow:inset 3px 0 #42c1ad}.side-bottom{margin-top:auto;padding:14px 10px 4px;border-top:1px solid #29495a;color:#86a0ac;font-size:10px;line-height:1.7}
+main{margin-left:252px;min-height:100vh}.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;position:sticky;top:0;z-index:10}.crumb{font-size:12px;color:#7d8d98}.crumb b{color:var(--ink)}.top-right{display:flex;align-items:center;gap:13px}.local-state{font-size:10px;color:var(--green);background:#edf7f3;padding:7px 10px;border-radius:20px}.avatar{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#e7f1f4;color:#24546a;font-weight:800;font-size:11px}#menu{display:none;border:0;background:none;font-size:21px;color:var(--ink)}
+.wrap{max-width:1440px;margin:auto;padding:27px 30px 40px}.page{display:none}.page.active{display:block}.page-head{display:flex;justify-content:space-between;gap:15px;align-items:flex-start;margin-bottom:22px}.eyebrow{font-size:9px;letter-spacing:1.35px;color:var(--teal);font-weight:850}.page h1{font-size:25px;letter-spacing:-.5px;margin:6px 0}.lead{color:var(--muted);font-size:12px;line-height:1.7;margin:0;max-width:700px}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#fff;color:#405968;padding:9px 12px;border-radius:8px;font-size:11px;font-weight:700}.btn.primary{background:var(--teal);color:#fff;border-color:var(--teal)}.btn.dark{background:var(--navy);color:#fff;border-color:var(--navy)}.btn.danger{color:var(--red)}.btn:active{transform:translateY(1px)}
+.grid{display:grid;gap:13px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}.kpi,.panel{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.kpi{padding:16px;min-width:0}.kpi-top{display:flex;justify-content:space-between;align-items:center}.kpi label{color:#7d8e98;font-size:10px;font-weight:650}.kpi .ico{width:29px;height:29px;border-radius:8px;display:grid;place-items:center;background:#edf5f5;color:var(--teal)}.kpi strong{display:block;font-size:clamp(17px,2vw,23px);margin:12px 0 5px;overflow-wrap:anywhere;letter-spacing:-.5px}.kpi small{font-size:10px;color:#91a0a8}.positive{color:var(--green)!important}.negative{color:var(--red)!important}
+.cols{grid-template-columns:1.45fr 1fr}.cols.equal{grid-template-columns:1fr 1fr}.panel{padding:17px;min-width:0}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.panel-head h2{font-size:13px;margin:0}.panel-head small{font-size:9px;color:#93a0a8}.chart{height:210px;display:flex;align-items:end;gap:13px;padding:10px 8px 0;border-bottom:1px solid var(--line)}.chart-col{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}.bar-stack{width:min(38px,75%);height:80%;display:flex;align-items:end;background:#f1f5f6;border-radius:7px 7px 0 0;overflow:hidden}.bar-fill{width:100%;background:linear-gradient(#36b5a5,#16877d);border-radius:6px 6px 0 0;min-height:2px}.chart-col small{font-size:9px;color:#82919a}.chart-col b{font-size:9px;color:#60737e}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:9px;color:#84939b;margin-top:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);margin-right:5px}.dot.amber{background:#d6a35a}.dot.blue{background:#6b9bc0}
+.progress-row{margin:12px 0}.progress-meta{display:flex;justify-content:space-between;font-size:10px;margin-bottom:6px;color:#657984}.track{height:7px;background:#edf2f4;border-radius:20px;overflow:hidden}.track i{display:block;height:100%;background:var(--teal);border-radius:20px}.activity{display:flex;gap:11px;padding:10px 0;border-bottom:1px solid #f0f3f4}.activity:last-child{border:0}.activity .bullet{width:8px;height:8px;border-radius:50%;background:#39a18e;margin-top:4px;flex:none}.activity b{font-size:10px;display:block}.activity small{font-size:9px;color:#93a0a8}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:9px}table{width:100%;border-collapse:collapse;min-width:560px}th{text-align:left;background:#f7f9fa;color:#7c8d97;font-size:9px;letter-spacing:.4px;padding:11px 12px}td{padding:11px 12px;border-top:1px solid #edf1f3;font-size:10px;color:#526875}td b{color:#294554}.empty{text-align:center;padding:25px;color:#96a3aa;font-size:11px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:10px;color:#5c707c;font-weight:750}.field input,.field select,.field textarea{width:100%;border:1px solid #dce5e9;background:#fbfcfd;border-radius:8px;padding:10px 11px;color:var(--ink);font-size:12px;min-width:0}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #16877d20;border-color:var(--teal)}.field .hint{font-size:9px;color:#9aa6ad}.form-actions{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
+.split{display:grid;grid-template-columns:minmax(250px,.8fr) minmax(0,1.4fr);gap:14px;align-items:start}.result-box{background:#f5f9f9;border:1px solid #e6efef;border-radius:10px;padding:14px;margin-top:13px}.result-box h3{font-size:11px;margin:0 0 10px}.result-line{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e8eeee;font-size:10px;color:#70818a}.result-line:last-child{border:0}.result-line b{color:#284958;text-align:right}.notice{padding:11px 13px;background:#edf7f4;color:#337b6e;border-radius:8px;font-size:10px;line-height:1.6;margin-top:12px}.notice.warn{background:#fff7eb;color:#996d2f}.notice.danger{background:#fff1ef;color:#a34e48}
+.risk{display:inline-block;padding:5px 8px;border-radius:20px;font-size:9px;font-weight:800}.risk.low{background:#eaf6ef;color:#34815f}.risk.medium{background:#fff5e5;color:#a8752d}.risk.high{background:#fff0ec;color:#b65348}.risk.critical{background:#fbe7e8;color:#a3313c}
+.matrix{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:12px 0}.cell{aspect-ratio:1.15;border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:800;color:#fff}.cell.g{background:#69aa89}.cell.y{background:#d3ae5b}.cell.o{background:#d28b54}.cell.r{background:#bc625b}
+.small-muted{font-size:9px;color:#94a1a8;line-height:1.6}.tag{display:inline-block;background:#edf4f6;color:#52717e;padding:4px 7px;border-radius:5px;font-size:9px}
+footer{text-align:center;color:#9ba7ad;font-size:9px;padding:25px 10px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d4e;color:#fff;padding:11px 16px;border-radius:9px;font-size:11px;box-shadow:0 8px 30px #0002;z-index:50;display:none;max-width:90%;text-align:center}
+.mobile-overlay{display:none}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
+@media(max-width:720px){.sidebar{transform:translateX(-105%);width:265px;box-shadow:12px 0 30px #0002}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#0b1d2c88;z-index:19}main{margin-left:0}.topbar{height:57px;padding:0 14px;gap:10px}#menu{display:block}.top-right{margin-left:auto}.local-state{font-size:9px;padding:6px 8px}.wrap{padding:19px 13px 30px}.page-head{display:block}.page-head .actions{margin-top:13px}.page h1{font-size:22px}.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:17px}.panel{padding:13px}.cols.equal{grid-template-columns:1fr}.chart{height:175px;gap:7px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.split{grid-template-columns:1fr}.actions .btn{flex:1}.topbar .crumb{font-size:10px}}
+@media(max-width:350px){.kpis{grid-template-columns:1fr}.top-right .local-state{display:none}}
+@media print{.sidebar,.topbar,.actions,.form-actions,footer{display:none!important}main{margin:0}.wrap{padding:0}.page{display:none!important}.page.active{display:block!important}.panel,.kpi{box-shadow:none;break-inside:avoid}}
+
+/* v0.6 SaaS authentication layer */
+.auth-gate{position:fixed;inset:0;z-index:100;background:linear-gradient(145deg,#102b3f,#174c58);display:grid;place-items:center;padding:18px;overflow:auto}
+.auth-card{width:min(100%,430px);background:#fff;border-radius:18px;padding:25px;box-shadow:0 24px 80px #07192366}
+.auth-brand{display:flex;align-items:center;gap:11px;margin-bottom:20px}.auth-brand-mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#29b3a2,#167c80);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px}
+.auth-card h1{font-size:22px;margin:0 0 6px;color:#17394a}.auth-sub{font-size:12px;color:#718391;line-height:1.6;margin:0 0 19px}
+.auth-tabs{display:flex;background:#eef3f5;border-radius:9px;padding:4px;margin-bottom:16px}.auth-tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:7px;font-size:11px;font-weight:750;color:#617682}.auth-tabs button.active{background:#fff;color:#16877d;box-shadow:0 1px 5px #102b3f12}
+.auth-field{display:flex;flex-direction:column;gap:6px;margin:11px 0}.auth-field label{font-size:10px;color:#526b78;font-weight:750}.auth-field input{width:100%;border:1px solid #dce5e9;border-radius:8px;padding:12px;font:inherit;font-size:13px;outline-color:#16877d}
+.auth-submit{width:100%;border:0;background:#16877d;color:#fff;border-radius:8px;padding:12px;font-size:12px;font-weight:800;margin-top:9px}.auth-message{font-size:11px;line-height:1.6;padding:10px 12px;border-radius:8px;background:#edf7f4;color:#337b6e;margin-top:12px;display:none}.auth-message.error{background:#fff1ef;color:#a34e48}.auth-note{font-size:9px;color:#91a0a8;line-height:1.6;margin-top:15px}
+.auth-user{display:flex;align-items:center;gap:8px}.auth-user small{font-size:10px;color:#718391;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.auth-logout{border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 9px;font-size:10px;color:#526b78;font-weight:700}
+body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay{visibility:hidden}
+@media(max-width:420px){.auth-card{padding:20px}.auth-card h1{font-size:20px}}
+
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+ <div class="brand"><div class="brand-mark">N</div><div><strong>UsahaNexa</strong><small>BUSINESS INTELLIGENCE</small></div></div>
+ <div class="nav-caption">WORKSPACE</div>
+ <nav class="nav">
+  <button class="active" data-page="dashboard"><span>▦</span> Ringkasan</button>
+  <button data-page="usaha"><span>▣</span> Data Usaha</button>
+  <button data-page="simulasi"><span>◫</span> Simulasi Keuangan</button>
+  <button data-page="risiko"><span>◇</span> Analisis Risiko</button>
+  <button data-page="kapasitas"><span>▤</span> Kapasitas Operasional</button>
+  <button data-page="kinerja"><span>↗</span> Pantau Kinerja</button>
+  <div class="nav-caption">ANALISIS & DATA</div>
+  <button data-page="laporan"><span>▧</span> Laporan</button>
+  <button data-page="pengaturan"><span>⚙</span> Pengaturan & Backup</button>
+ </nav>
+ <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.5 • SaaS Foundation Preview</b></div>
+</aside>
+<div class="mobile-overlay" id="overlay"></div>
+<div class="auth-gate" id="authGate">
+ <div class="auth-card">
+  <div class="auth-brand"><div class="auth-brand-mark">N</div><div><strong style="font-size:16px;color:#17394a">UsahaNexa</strong><div style="font-size:9px;letter-spacing:1px;color:#82949d;margin-top:3px">BUSINESS INTELLIGENCE</div></div></div>
+  <h1 id="authTitle">Masuk ke UsahaNexa</h1>
+  <p class="auth-sub" id="authSubtitle">Masuk untuk membuka workspace bisnis kamu dengan aman.</p>
+  <div class="auth-tabs"><button type="button" class="active" id="loginTab">Masuk</button><button type="button" id="signupTab">Daftar akun</button></div>
+  <form id="authForm">
+   <div class="auth-field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com"></div>
+   <div class="auth-field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="Minimal 8 karakter"></div>
+   <div class="auth-field" id="orgNameField" style="display:none"><label for="authOrgName">Nama organisasi / usaha</label><input id="authOrgName" type="text" maxlength="100" placeholder="Contoh: Usaha Frenky"></div>
+   <button class="auth-submit" id="authSubmit" type="submit">Masuk</button>
+  </form>
+  <div class="auth-message" id="authMessage" role="status"></div>
+  <div class="auth-note">Akun menggunakan autentikasi Supabase. Jangan bagikan password atau Secret Key kepada siapa pun. Data modul v0.5 masih tersimpan lokal sampai sinkronisasi cloud tiap modul diselesaikan.</div>
+ </div>
+</div>
+
+<main>
+ <header class="topbar"><button id="menu">☰</button><div class="crumb">Workspace / <b id="crumb">Ringkasan</b></div><div class="top-right"><span class="local-state" id="connectionStatus">● Menyiapkan koneksi</span><div class="auth-user"><small id="signedInEmail"></small><button class="auth-logout" id="logoutButton" type="button" style="display:none">Keluar</button></div><div class="avatar">FG</div></div></header>
+ <div class="wrap">
+  <section class="page active" id="dashboard">
+   <div class="page-head"><div><div class="eyebrow">BUSINESS OVERVIEW</div><h1>Ringkasan Bisnis</h1><p class="lead">Pusat kendali untuk membaca kesehatan usaha, memantau performa, dan mengevaluasi keputusan bisnis.</p></div><div class="actions"><button class="btn" onclick="go('usaha')">＋ Tambah usaha</button><button class="btn primary" onclick="go('laporan')">Lihat laporan →</button></div></div>
+   <div class="panel" style="background:linear-gradient(110deg,#102f43,#1b625f);color:#fff;border:0;padding:19px 21px"><div class="eyebrow" style="color:#83d3c5">USAHANEXA WORKSPACE</div><h2 style="margin:7px 0;font-size:18px">Keputusan usaha berbasis data.</h2><p style="margin:0;color:#c2d8dd;font-size:11px;line-height:1.7">Kelola profil usaha, uji skenario keuangan, petakan risiko, hitung kapasitas, dan catat hasil operasional dalam satu ruang kerja.</p></div>
+   <div class="grid kpis">
+    <div class="kpi"><div class="kpi-top"><label>Total usaha terdaftar</label><span class="ico">▣</span></div><strong id="dBusinesses">0</strong><small>Profil usaha dalam workspace</small></div>
+    <div class="kpi"><div class="kpi-top"><label>Omzet tercatat</label><span class="ico">↗</span></div><strong id="dRevenue">Rp0</strong><small>Total transaksi pendapatan</small></div>
+    <div class="kpi"><div class="kpi-top"><label>Pengeluaran tercatat</label><span class="ico">↘</span></div><strong id="dExpense">Rp0</strong><small>Total transaksi biaya</small></div>
+    <div class="kpi"><div class="kpi-top"><label>Selisih kas tercatat</label><span class="ico">◈</span></div><strong id="dNet">Rp0</strong><small>Omzet dikurangi pengeluaran</small></div>
+   </div>
+   <div class="grid cols">
+    <div class="panel"><div class="panel-head"><h2>Tren transaksi 6 bulan terakhir</h2><small>BERDASARKAN CATATAN</small></div><div class="chart" id="dashboardChart"></div><div class="legend"><span><i class="dot"></i>Pendapatan</span><span><i class="dot amber"></i>Pengeluaran</span></div></div>
+    <div class="panel"><div class="panel-head"><h2>Aktivitas terbaru</h2><small>TRANSAKSI TERAKHIR</small></div><div id="recentActivity"><div class="empty">Belum ada transaksi. Tambahkan catatan di Pantau Kinerja.</div></div></div>
+   </div>
+   <div class="grid cols equal" style="margin-top:13px">
+    <div class="panel"><div class="panel-head"><h2>Modul workspace</h2><small>QUICK ACCESS</small></div><div class="progress-row"><div class="progress-meta"><span>Simulasi keuangan</span><b>Proyeksi & BEP</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Analisis risiko</span><b>Matriks 5 × 5</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Kapasitas operasional</span><b>Produksi & tenaga kerja</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Pantau kinerja</span><b>Transaksi & target</b></div><div class="track"><i style="width:100%"></i></div></div></div>
+    <div class="panel"><div class="panel-head"><h2>Catatan workspace</h2><span class="tag">LOCAL-FIRST</span></div><p class="small-muted">Versi ini menyimpan data pada browser/perangkat melalui localStorage. Data tidak otomatis tersinkron ke perangkat lain. Gunakan menu Pengaturan & Backup untuk mengunduh salinan data secara berkala.</p><div class="notice">Saran: mulai dengan membuat profil usaha, kemudian isi simulasi, risiko, kapasitas, dan transaksi aktual agar ringkasan dashboard menjadi bermakna.</div></div>
+   </div>
+  </section>
+
+  <section class="page" id="usaha">
+   <div class="page-head"><div><div class="eyebrow">BUSINESS PORTFOLIO</div><h1>Data Usaha</h1><p class="lead">Buat dan kelola beberapa profil usaha sebagai dasar simulasi dan evaluasi.</p></div><div class="actions"><button class="btn primary" onclick="newBusiness()">＋ Buat profil usaha</button></div></div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2 id="businessFormTitle">Profil usaha baru</h2><small>BUSINESS PROFILE</small></div>
+     <form id="businessForm"><input type="hidden" id="businessId"><div class="form-grid">
+      <div class="field full"><label>Nama usaha *</label><input id="businessName" required placeholder="Contoh: Kedai Kopi Nusantara"></div>
+      <div class="field"><label>Kategori usaha</label><select id="businessCategory"><option>Perdagangan</option><option>Makanan & Minuman</option><option>Jasa</option><option>Manufaktur</option><option>Pertanian & Perkebunan</option><option>Teknologi</option><option>Lainnya</option></select></div>
+      <div class="field"><label>Status usaha</label><select id="businessStatus"><option>Perencanaan</option><option>Berjalan</option><option>Pengembangan</option><option>Ditutup</option></select></div>
+      <div class="field"><label>Lokasi</label><input id="businessLocation" placeholder="Kota / Kabupaten"></div>
+      <div class="field"><label>Nama pemilik / pengelola</label><input id="businessOwner" placeholder="Nama pengelola"></div>
+      <div class="field full"><label>Deskripsi singkat</label><textarea id="businessDesc" placeholder="Produk, layanan, dan gambaran usaha"></textarea></div>
+     </div><div class="form-actions"><button class="btn primary" type="submit">Simpan profil</button><button class="btn" type="button" onclick="newBusiness()">Bersihkan</button></div></form>
+    </div>
+    <div class="panel"><div class="panel-head"><h2>Portofolio usaha</h2><small id="businessCount">0 PROFIL</small></div><div id="businessList"><div class="empty">Belum ada profil usaha. Buat profil pertama.</div></div></div>
+   </div>
+  </section>
+
+  <section class="page" id="simulasi">
+   <div class="page-head"><div><div class="eyebrow">FINANCIAL MODELLING</div><h1>Simulasi Keuangan</h1><p class="lead">Bangun proyeksi laba-rugi, titik impas, kebutuhan modal, pajak estimasi, dan skenario perubahan penjualan.</p></div><div class="actions"><button class="btn" onclick="resetSimulation()">Reset contoh</button><button class="btn primary" onclick="window.print()">Cetak hasil</button></div></div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2>Asumsi bisnis</h2><small>INPUT MODEL</small></div>
+     <form id="simForm"><div class="form-grid">
+      <div class="field full"><label>Nama usaha / skenario</label><input id="sName" value="Usaha Contoh"></div>
+      <div class="field"><label>Modal awal (Rp)</label><input id="sCapital" type="number" min="0" value="15000000"></div>
+      <div class="field"><label>Harga jual per unit (Rp)</label><input id="sPrice" type="number" min="0" value="18000"></div>
+      <div class="field"><label>Biaya variabel per unit (Rp)</label><input id="sVariable" type="number" min="0" value="7500"></div>
+      <div class="field"><label>Target penjualan / bulan (unit)</label><input id="sVolume" type="number" min="1" value="700"></div>
+      <div class="field"><label>Sewa / bulan (Rp)</label><input id="sRent" type="number" min="0" value="1000000"></div>
+      <div class="field"><label>Gaji / bulan (Rp)</label><input id="sSalary" type="number" min="0" value="1500000"></div>
+      <div class="field"><label>Utilitas / bulan (Rp)</label><input id="sUtilities" type="number" min="0" value="250000"></div>
+      <div class="field"><label>Marketing / bulan (Rp)</label><input id="sMarketing" type="number" min="0" value="200000"></div>
+      <div class="field"><label>Biaya tetap lain (Rp)</label><input id="sOther" type="number" min="0" value="150000"></div>
+      <div class="field"><label>Penyusutan aset / bulan (Rp)</label><input id="sDep" type="number" min="0" value="0"></div>
+      <div class="field"><label>Bunga pinjaman / bulan (Rp)</label><input id="sInterest" type="number" min="0" value="0"></div>
+      <div class="field"><label>Estimasi pajak laba (%)</label><input id="sTax" type="number" min="0" max="100" value="0"></div>
+      <div class="field"><label>Target laba bersih / bulan (Rp)</label><input id="sTargetProfit" type="number" min="0" value="3000000"></div>
+     </div><div class="form-actions"><button class="btn primary" type="submit">Hitung proyeksi</button><button class="btn" type="button" onclick="saveSimulation()">Simpan skenario</button></div><div class="notice warn" id="simWarning">Hasil adalah estimasi berbasis asumsi input, bukan laporan akuntansi atau jaminan keuntungan.</div></form>
+    </div>
+    <div>
+     <div class="panel"><div class="panel-head"><h2 id="simTitle">Hasil proyeksi bulanan</h2><small>FINANCIAL OUTPUT</small></div><div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0">
+      <div class="kpi"><label>Omzet</label><strong id="oRevenue">Rp0</strong><small>Harga × volume</small></div>
+      <div class="kpi"><label>Laba bersih estimasi</label><strong id="oProfit">Rp0</strong><small>Setelah pajak estimasi</small></div>
+      <div class="kpi"><label>Margin bersih</label><strong id="oMargin">0%</strong><small>Laba bersih ÷ omzet</small></div>
+      <div class="kpi"><label>ROI bulanan</label><strong id="oRoi">0%</strong><small>Laba bersih ÷ modal</small></div>
+      <div class="kpi"><label>BEP unit</label><strong id="oBep">0</strong><small>Titik impas operasional</small></div>
+      <div class="kpi"><label>Balik modal</label><strong id="oPayback">—</strong><small>Estimasi bulan</small></div>
+     </div><div class="result-box"><h3>Rincian laporan laba-rugi sederhana</h3><div id="profitLoss"></div></div><div class="result-box"><h3>Analisis kelayakan dan target</h3><div id="feasibility"></div></div></div>
+     <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Uji sensitivitas penjualan</h2><small>3 SCENARIO</small></div><div class="table-wrap"><table><thead><tr><th>SKENARIO</th><th>VOLUME</th><th>LABA BERSIH</th><th>STATUS</th></tr></thead><tbody id="scenarioRows"></tbody></table></div><p class="small-muted">Skenario menggunakan perubahan volume penjualan, sementara harga, biaya unit, dan biaya tetap dianggap konstan.</p></div>
+    </div>
+   </div>
+   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Riwayat skenario tersimpan</h2><small>LOCAL HISTORY</small></div><div id="simulationHistory" class="empty">Belum ada skenario tersimpan.</div></div>
+  </section>
+
+  <section class="page" id="risiko">
+   <div class="page-head"><div><div class="eyebrow">RISK MANAGEMENT</div><h1>Analisis Risiko</h1><p class="lead">Identifikasi ancaman, ukur kemungkinan dan dampak, lalu tentukan rencana mitigasi.</p></div><div class="actions"><button class="btn primary" onclick="document.getElementById('riskName').focus()">＋ Tambah risiko</button></div></div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2>Daftarkan risiko</h2><small>RISK REGISTER</small></div><form id="riskForm"><div class="form-grid">
+     <div class="field full"><label>Nama risiko *</label><input id="riskName" required placeholder="Contoh: Harga bahan baku naik"></div>
+     <div class="field"><label>Kategori</label><select id="riskCategory"><option>Keuangan</option><option>Operasional</option><option>Pasar</option><option>SDM</option><option>Teknologi</option><option>Hukum & Kepatuhan</option><option>Lingkungan</option></select></div>
+     <div class="field"><label>Kemungkinan (1–5)</label><select id="riskLikelihood"><option value="1">1 • Sangat jarang</option><option value="2">2 • Jarang</option><option value="3" selected>3 • Mungkin</option><option value="4">4 • Sering</option><option value="5">5 • Hampir pasti</option></select></div>
+     <div class="field"><label>Dampak (1–5)</label><select id="riskImpact"><option value="1">1 • Tidak signifikan</option><option value="2">2 • Minor</option><option value="3" selected>3 • Sedang</option><option value="4">4 • Besar</option><option value="5">5 • Kritis</option></select></div>
+     <div class="field"><label>Penanggung jawab</label><input id="riskOwner" placeholder="Pemilik / bagian terkait"></div>
+     <div class="field full"><label>Strategi mitigasi</label><textarea id="riskMitigation" placeholder="Langkah pencegahan dan penanganan"></textarea></div>
+    </div><div class="form-actions"><button class="btn primary" type="submit">Simpan risiko</button></div></form></div>
+    <div class="panel"><div class="panel-head"><h2>Peta risiko 5 × 5</h2><small>LIKELIHOOD × IMPACT</small></div><div class="matrix" id="riskMatrix"></div><div class="legend"><span><i class="dot" style="background:#69aa89"></i>Rendah</span><span><i class="dot amber"></i>Menengah</span><span><i class="dot" style="background:#d28b54"></i>Tinggi</span><span><i class="dot" style="background:#bc625b"></i>Ekstrem</span></div><div class="grid kpis" style="grid-template-columns:repeat(2,1fr);margin-bottom:0"><div class="kpi"><label>Total risiko</label><strong id="riskTotal">0</strong></div><div class="kpi"><label>Risiko tinggi / ekstrem</label><strong id="riskSevere">0</strong></div></div></div>
+   </div>
+   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Risk register</h2><small>DAFTAR RISIKO AKTIF</small></div><div id="riskList"></div></div>
+  </section>
+
+  <section class="page" id="kapasitas">
+   <div class="page-head"><div><div class="eyebrow">OPERATIONS PLANNING</div><h1>Kapasitas Operasional</h1><p class="lead">Hitung kapasitas produksi efektif, utilisasi, kebutuhan tenaga kerja, dan kesenjangan kapasitas terhadap target.</p></div></div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2>Parameter operasional</h2><small>CAPACITY MODEL</small></div><form id="capacityForm"><div class="form-grid">
+     <div class="field full"><label>Nama proses / produk</label><input id="cName" value="Produksi Produk Utama"></div>
+     <div class="field"><label>Output per pekerja per jam (unit)</label><input id="cRate" type="number" min="0" value="8"></div>
+     <div class="field"><label>Jumlah pekerja</label><input id="cWorkers" type="number" min="0" value="3"></div>
+     <div class="field"><label>Jam kerja per hari</label><input id="cHours" type="number" min="0" max="24" step=".5" value="7"></div>
+     <div class="field"><label>Hari kerja per bulan</label><input id="cDays" type="number" min="0" max="31" value="25"></div>
+     <div class="field"><label>Efisiensi operasional (%)</label><input id="cEfficiency" type="number" min="0" max="100" value="80"></div>
+     <div class="field"><label>Target permintaan / bulan (unit)</label><input id="cDemand" type="number" min="0" value="3000"></div>
+     <div class="field"><label>Persediaan awal (unit)</label><input id="cStock" type="number" min="0" value="100"></div>
+     <div class="field"><label>Waktu proses per unit (menit)</label><input id="cMinutes" type="number" min="0" value="7.5"></div>
+    </div><div class="form-actions"><button class="btn primary" type="submit">Hitung kapasitas</button><button class="btn" type="button" onclick="resetCapacity()">Reset</button></div></form></div>
+    <div class="panel"><div class="panel-head"><h2>Hasil kapasitas</h2><small>CAPACITY INSIGHT</small></div><div class="grid kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin:0"><div class="kpi"><label>Kapasitas teoritis</label><strong id="cTheoretical">0</strong><small>Unit per bulan</small></div><div class="kpi"><label>Kapasitas efektif</label><strong id="cEffective">0</strong><small>Setelah efisiensi</small></div><div class="kpi"><label>Utilisasi target</label><strong id="cUtil">0%</strong><small>Target ÷ kapasitas efektif</small></div><div class="kpi"><label>Tenaga kerja dibutuhkan</label><strong id="cNeed">0</strong><small>Estimasi orang</small></div></div><div class="result-box"><h3>Evaluasi kapasitas</h3><div id="capacityInsight" class="notice">Isi parameter lalu hitung kapasitas.</div></div><div class="result-box"><h3>Perkiraan output</h3><div id="capacityBreakdown"></div></div></div>
+   </div>
+  </section>
+
+  <section class="page" id="kinerja">
+   <div class="page-head"><div><div class="eyebrow">PERFORMANCE MONITORING</div><h1>Pantau Kinerja</h1><p class="lead">Catat transaksi aktual dan bandingkan pencapaian dengan target pendapatan bulanan.</p></div><div class="actions"><button class="btn primary" onclick="document.getElementById('txDesc').focus()">＋ Catat transaksi</button></div></div>
+   <div class="split">
+    <div class="panel"><div class="panel-head"><h2>Input transaksi</h2><small>ACTUAL RECORD</small></div><form id="txForm"><div class="form-grid">
+     <div class="field full"><label>Keterangan transaksi *</label><input id="txDesc" required placeholder="Contoh: Penjualan produk harian"></div>
+     <div class="field"><label>Jenis transaksi</label><select id="txType"><option value="income">Pendapatan</option><option value="expense">Pengeluaran</option></select></div>
+     <div class="field"><label>Tanggal</label><input id="txDate" type="date" required></div>
+     <div class="field"><label>Jumlah (Rp)</label><input id="txAmount" type="number" min="1" required placeholder="150000"></div>
+     <div class="field"><label>Kategori</label><select id="txCategory"><option>Penjualan</option><option>Bahan baku</option><option>Operasional</option><option>Gaji</option><option>Transportasi</option><option>Marketing</option><option>Lainnya</option></select></div>
+     <div class="field full"><label>Catatan (opsional)</label><textarea id="txNote" placeholder="Informasi tambahan"></textarea></div>
+    </div><div class="form-actions"><button class="btn primary" type="submit">Simpan transaksi</button></div></form></div>
+    <div class="panel"><div class="panel-head"><h2>Target pendapatan</h2><small>MONTHLY TARGET</small></div><div class="field"><label>Target omzet per bulan (Rp)</label><input id="monthlyTarget" type="number" min="0" value="10000000"></div><div class="result-box"><div class="result-line"><span>Pendapatan bulan ini</span><b id="monthIncome">Rp0</b></div><div class="result-line"><span>Pengeluaran bulan ini</span><b id="monthExpense">Rp0</b></div><div class="result-line"><span>Selisih bulan ini</span><b id="monthNet">Rp0</b></div><div class="progress-row"><div class="progress-meta"><span>Pencapaian target</span><b id="targetPct">0%</b></div><div class="track"><i id="targetBar" style="width:0%"></i></div></div></div><p class="small-muted">Target disimpan otomatis pada perangkat ini. Angka kinerja berasal dari transaksi yang dicatat, bukan proyeksi simulasi.</p></div>
+   </div>
+   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Riwayat transaksi</h2><small id="txCount">0 TRANSAKSI</small></div><div id="txList"></div></div>
+  </section>
+
+  <section class="page" id="laporan">
+   <div class="page-head"><div><div class="eyebrow">BUSINESS REPORTING</div><h1>Laporan & Ekspor Data</h1><p class="lead">Kompilasi catatan transaksi, portofolio, dan hasil analisis untuk kebutuhan evaluasi.</p></div><div class="actions"><button class="btn primary" onclick="window.print()">Cetak halaman</button></div></div>
+   <div class="grid kpis"><div class="kpi"><label>Jumlah profil</label><strong id="rBusinesses">0</strong></div><div class="kpi"><label>Total pendapatan</label><strong id="rIncome">Rp0</strong></div><div class="kpi"><label>Total pengeluaran</label><strong id="rExpense">Rp0</strong></div><div class="kpi"><label>Jumlah risiko</label><strong id="rRisks">0</strong></div></div>
+   <div class="grid cols equal"><div class="panel"><div class="panel-head"><h2>Ringkasan transaksi</h2><small>FINANCIAL RECORD</small></div><div id="reportSummary"></div><div class="form-actions"><button class="btn" onclick="exportCSV()">Unduh transaksi CSV</button></div></div><div class="panel"><div class="panel-head"><h2>Backup workspace</h2><small>DATA PORTABILITY</small></div><p class="small-muted">Unduh seluruh data UsahaNexa dalam format JSON untuk cadangan atau pindah perangkat. File backup dapat dipulihkan dari menu Pengaturan & Backup.</p><button class="btn primary" onclick="exportBackup()">Unduh backup JSON</button></div></div>
+  </section>
+
+  <section class="page" id="pengaturan">
+   <div class="page-head"><div><div class="eyebrow">WORKSPACE SETTINGS</div><h1>Pengaturan & Backup</h1><p class="lead">Atur preferensi workspace dan kelola salinan data lokal.</p></div></div>
+   <div class="grid cols equal">
+    <div class="panel"><div class="panel-head"><h2>Informasi workspace</h2><small>ABOUT</small></div><div class="result-line"><span>Nama aplikasi</span><b>UsahaNexa</b></div><div class="result-line"><span>Versi</span><b>0.5 SaaS Foundation Preview</b></div><div class="result-line"><span>Mode penyimpanan</span><b>Browser lokal</b></div><div class="result-line"><span>Arsitektur</span><b>Multi-tenant SaaS</b></div><div class="result-line"><span>Database online</span><b>Menunggu konfigurasi Supabase</b></div><div class="notice warn">Ini adalah tahap fondasi SaaS. File ini masih berjalan dalam mode lokal; login, sinkronisasi cloud, dan pemisahan data antar-akun belum aktif sampai proyek Supabase dibuat, SQL dijalankan, dan konfigurasi publik ditambahkan.</div></div>
+    <div class="panel"><div class="panel-head"><h2>Backup & pemulihan</h2><small>BACKUP / RESTORE</small></div><p class="small-muted">Ekspor seluruh data ke file JSON. Untuk memulihkan, pilih file backup UsahaNexa yang pernah diunduh. Data yang ada akan diganti dengan isi backup.</p><div class="form-actions"><button class="btn primary" onclick="exportBackup()">Unduh backup</button><label class="btn" for="restoreFile">Pulihkan dari file</label><input id="restoreFile" type="file" accept=".json,application/json" style="display:none"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button class="btn danger" onclick="clearWorkspace()">Hapus semua data lokal</button></div>
+   </div>
+   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Fondasi SaaS multi-pengguna</h2><span class="tag">V0.5 FOUNDATION</span></div><div class="grid cols equal"><div><b style="font-size:11px">Pemisahan data setiap organisasi</b><p class="small-muted">Setiap bisnis memiliki organization_id. Keanggotaan dan peran owner, admin, manager, serta staff diatur di database.</p><b style="font-size:11px">Modul inti yang disiapkan</b><p class="small-muted">Produk, stok, pelanggan, pemasok, penjualan, pembelian, pembayaran, pengeluaran, dan jurnal keuangan disiapkan dalam skema relasional.</p></div><div><b style="font-size:11px">Keamanan tenant</b><p class="small-muted">Row Level Security (RLS) membatasi data berdasarkan organisasi yang diikuti pengguna. Kunci service_role tidak boleh dimasukkan ke HTML/browser.</p><b style="font-size:11px">Tahap selanjutnya</b><p class="small-muted">Buat proyek Supabase, jalankan file SQL, aktifkan email authentication, lalu hubungkan aplikasi menggunakan URL proyek dan anon/publishable key.</p></div></div></div><div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Rencana integrasi berikutnya</h2><span class="tag">ROADMAP</span></div><div class="grid cols equal"><div><b style="font-size:11px">Supabase Authentication</b><p class="small-muted">Registrasi, login, dan pengelolaan sesi pengguna.</p><b style="font-size:11px">Supabase Database</b><p class="small-muted">Sinkronisasi profil usaha, transaksi, risiko, dan simulasi lintas perangkat.</p></div><div><b style="font-size:11px">GitHub & Vercel</b><p class="small-muted">Kontrol versi kode dan publikasi website agar dapat diakses melalui tautan.</p><b style="font-size:11px">Keamanan & validasi</b><p class="small-muted">Aturan akses data, validasi input, dan pengujian sebelum digunakan secara publik.</p></div></div></div>
+  </section>
+  <footer>© 2026 UsahaNexa · Designed & Developed by Frenky Gusman</footer>
+ </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(()=>{
+ const SUPABASE_URL='https://yornitkwetmyxgwxatuf.supabase.co';
+ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_CIVJjJTqa4GbW7SbQqqN-A_G2fwTpSK';
+ const gate=document.getElementById('authGate');
+ const form=document.getElementById('authForm');
+ const message=document.getElementById('authMessage');
+ const title=document.getElementById('authTitle');
+ const subtitle=document.getElementById('authSubtitle');
+ const submit=document.getElementById('authSubmit');
+ const orgField=document.getElementById('orgNameField');
+ const orgInput=document.getElementById('authOrgName');
+ const loginTab=document.getElementById('loginTab');
+ const signupTab=document.getElementById('signupTab');
+ const status=document.getElementById('connectionStatus');
+ const emailLabel=document.getElementById('signedInEmail');
+ const logout=document.getElementById('logoutButton');
+ let mode='login';
+ document.body.classList.add('auth-locked');
+ function showMessage(text,isError=false){message.textContent=text;message.className='auth-message'+(isError?' error':'');message.style.display='block'}
+ function clearMessage(){message.textContent='';message.style.display='none';message.className='auth-message'}
+ function setMode(next){mode=next;const signup=mode==='signup';loginTab.classList.toggle('active',!signup);signupTab.classList.toggle('active',signup);title.textContent=signup?'Buat akun UsahaNexa':'Masuk ke UsahaNexa';subtitle.textContent=signup?'Daftarkan email dan buat workspace organisasi kamu.':'Masuk untuk membuka workspace bisnis kamu dengan aman.';submit.textContent=signup?'Daftar akun':'Masuk';orgField.style.display=signup?'flex':'none';document.getElementById('authPassword').autocomplete=signup?'new-password':'current-password';clearMessage()}
+ loginTab.addEventListener('click',()=>setMode('login'));signupTab.addEventListener('click',()=>setMode('signup'));
+ if(!window.supabase||!window.supabase.createClient){status.textContent='● Koneksi library gagal';showMessage('Komponen koneksi Supabase tidak berhasil dimuat. Periksa internet lalu muat ulang halaman.',true);return}
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ async function openWorkspace(user){
+   try{
+     let {data:membership,error:memberError}=await client.from('memberships').select('organization_id,role').eq('user_id',user.id).limit(1).maybeSingle();
+     if(memberError) throw memberError;
+     let organization=null;
+     if(membership){
+       const result=await client.from('organizations').select('id,name').eq('id',membership.organization_id).maybeSingle();
+       if(result.error) throw result.error; organization=result.data;
+     } else {
+       const savedOrg=(localStorage.getItem('unx_pending_org_name')||'').trim();
+       const orgName=(orgInput.value||savedOrg).trim() || ((user.email||'Usaha').split('@')[0]+' Workspace');
+       const created=await client.from('organizations').insert({name:orgName,created_by:user.id}).select('id,name').single();
+       if(created.error) throw created.error; organization=created.data; localStorage.removeItem('unx_pending_org_name');
+     }
+     if(!organization) throw new Error('Organisasi belum ditemukan. Hubungi admin proyek.');
+     gate.style.display='none';document.body.classList.remove('auth-locked');
+     emailLabel.textContent=user.email||'Akun aktif';logout.style.display='inline-block';
+     status.textContent='● Terhubung · '+organization.name;
+     status.title='Organisasi: '+organization.name+' | Peran: '+(membership?.role||'owner');
+     window.__USAHANEXA_SUPABASE__=client;
+     window.__USAHANEXA_WORKSPACE__={organizationId:organization.id,organizationName:organization.name,role:membership?.role||'owner',userId:user.id};
+   }catch(error){
+     gate.style.display='grid';document.body.classList.add('auth-locked');
+     status.textContent='● Perlu pemeriksaan';
+     showMessage('Login berhasil, tetapi workspace belum dapat dibuka: '+(error.message||'Kesalahan database')+'. Periksa tabel dan kebijakan RLS.',true);
+   }
+ }
+ form.addEventListener('submit',async event=>{
+   event.preventDefault();clearMessage();submit.disabled=true;submit.textContent='Memproses…';
+   const email=document.getElementById('authEmail').value.trim();
+   const password=document.getElementById('authPassword').value;
+   try{
+     if(mode==='signup'){
+       localStorage.setItem('unx_pending_org_name',(orgInput.value||'').trim());
+       const result=await client.auth.signUp({email,password});
+       if(result.error) throw result.error;
+       if(result.data.session){await openWorkspace(result.data.user)}
+       else showMessage('Pendaftaran diterima. Buka email kamu dan tekan tautan konfirmasi. Setelah itu kembali ke website dan masuk menggunakan akun tersebut.');
+     } else {
+       const result=await client.auth.signInWithPassword({email,password});
+       if(result.error) throw result.error;
+       await openWorkspace(result.data.user);
+     }
+   }catch(error){showMessage(error.message||'Terjadi kesalahan. Coba lagi.',true)}
+   finally{submit.disabled=false;submit.textContent=mode==='signup'?'Daftar akun':'Masuk'}
+ });
+ logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();logout.disabled=false;if(result.error){showMessage(result.error.message,true);return}gate.style.display='grid';document.body.classList.add('auth-locked');emailLabel.textContent='';logout.style.display='none';status.textContent='● Belum masuk';setMode('login')});
+ client.auth.getSession().then(({data,error})=>{if(error){showMessage(error.message,true);return}if(data.session?.user)openWorkspace(data.session.user);else{gate.style.display='grid';document.body.classList.add('auth-locked');status.textContent='● Belum masuk'}});
+})();
+</script>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), money=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID'), num=id=>Number($(id).value)||0;
+const KEY='usah anexa_enterprise_v04'.replace(' ','');
+let data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};
+try{const old=localStorage.getItem(KEY);if(old)data={...data,...JSON.parse(old)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus')?.textContent}catch(e){}};
+const toast=msg=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.style.display='none',2300)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pages=['dashboard','usaha','simulasi','risiko','kapasitas','kinerja','laporan','pengaturan'];
+window.go=id=>showPage(id);
+function showPage(id){if(!pages.includes(id))id='dashboard';document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));$('crumb').textContent=({dashboard:'Ringkasan',usaha:'Data Usaha',simulasi:'Simulasi Keuangan',risiko:'Analisis Risiko',kapasitas:'Kapasitas Operasional',kinerja:'Pantau Kinerja',laporan:'Laporan',pengaturan:'Pengaturan & Backup'})[id];$('sidebar').classList.remove('open');$('overlay').classList.remove('show');window.scrollTo(0,0);refreshAll()}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+$('menu').addEventListener('click',()=>$('sidebar').classList.add('open')||$('overlay').classList.add('show'));
+$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});
+function refreshAll(){renderDashboard();renderBusinesses();renderRisks();renderTransactions();renderReports();renderHistory()}
+function renderDashboard(){
+ const income=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),expense=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+ $('dBusinesses').textContent=data.businesses.length;$('dRevenue').textContent=money(income);$('dExpense').textContent=money(expense);$('dNet').textContent=money(income-expense);$('dNet').className=income-expense>=0?'positive':'negative';
+ const now=new Date(),months=[];for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('id-ID',{month:'short'})})}
+ const vals=months.map(m=>({ ...m,inc:data.transactions.filter(t=>t.type==='income'&&t.date.startsWith(m.key)).reduce((s,t)=>s+t.amount,0),exp:data.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(m.key)).reduce((s,t)=>s+t.amount,0)}));const max=Math.max(1,...vals.flatMap(v=>[v.inc,v.exp]));
+ $('dashboardChart').innerHTML=vals.map(v=>`<div class="chart-col"><b>${v.inc?Math.round(v.inc/1000000*10)/10+' jt':'—'}</b><div style="display:flex;gap:3px;align-items:end;height:78%;width:100%;justify-content:center"><div class="bar-stack"><i class="bar-fill" style="height:${v.inc/max*100}%"></i></div><div class="bar-stack"><i class="bar-fill" style="height:${v.exp/max*100}%;background:#d6a35a"></i></div></div><small>${v.label}</small></div>`).join('');
+ const recent=[...data.transactions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$('recentActivity').innerHTML=recent.length?recent.map(t=>`<div class="activity"><i class="bullet" style="background:${t.type==='income'?'#29977d':'#d49a4d'}"></i><div style="flex:1"><b>${esc(t.desc)}</b><small>${esc(t.date)} · ${esc(t.category)}</small></div><b class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div>`).join(''):'<div class="empty">Belum ada transaksi. Tambahkan catatan di Pantau Kinerja.</div>';
+}
+window.newBusiness=()=>{$('businessForm').reset();$('businessId').value='';$('businessFormTitle').textContent='Profil usaha baru'};
+$('businessForm').addEventListener('submit',e=>{e.preventDefault();const id=$('businessId').value;const item={id:id||uid(),name:$('businessName').value.trim(),category:$('businessCategory').value,status:$('businessStatus').value,location:$('businessLocation').value,owner:$('businessOwner').value,desc:$('businessDesc').value};if(!item.name)return;if(id)data.businesses=data.businesses.map(x=>x.id===id?item:x);else data.businesses.push(item);save();newBusiness();refreshAll();toast('Profil usaha berhasil disimpan')});
+window.editBusiness=id=>{const x=data.businesses.find(b=>b.id===id);if(!x)return;$('businessId').value=x.id;$('businessName').value=x.name;$('businessCategory').value=x.category;$('businessStatus').value=x.status;$('businessLocation').value=x.location;$('businessOwner').value=x.owner;$('businessDesc').value=x.desc;$('businessFormTitle').textContent='Edit profil usaha';window.scrollTo(0,0)};
+window.deleteBusiness=id=>{if(confirm('Hapus profil usaha ini?')){data.businesses=data.businesses.filter(x=>x.id!==id);save();refreshAll();toast('Profil dihapus')}};
+function renderBusinesses(){$('businessCount').textContent=data.businesses.length+' PROFIL';$('businessList').innerHTML=data.businesses.length?data.businesses.map(b=>`<div class="activity"><div style="width:32px;height:32px;border-radius:9px;background:#eaf4f3;color:#16877d;display:grid;place-items:center">▣</div><div style="flex:1;min-width:0"><b>${esc(b.name)}</b><small>${esc(b.category)} · ${esc(b.status)} · ${esc(b.location||'Lokasi belum diisi')}</small><div class="small-muted">${esc(b.desc||'Belum ada deskripsi')}</div><div style="margin-top:7px"><button class="btn" onclick="editBusiness('${b.id}')">Edit</button> <button class="btn danger" onclick="deleteBusiness('${b.id}')">Hapus</button></div></div></div>`).join(''):'<div class="empty">Belum ada profil usaha. Buat profil pertama.</div>'}
+const simIds=['sCapital','sPrice','sVariable','sVolume','sRent','sSalary','sUtilities','sMarketing','sOther','sDep','sInterest','sTax','sTargetProfit'];
+function simCalc(){
+ const v={};simIds.forEach(id=>v[id]=num(id));const fixed=v.sRent+v.sSalary+v.sUtilities+v.sMarketing+v.sOther;
+ if(v.sPrice<=v.sVariable||v.sVolume<=0){$('simWarning').className='notice danger';$('simWarning').textContent='Harga jual harus lebih tinggi dari biaya variabel dan target volume harus lebih dari nol.';return null}
+ if(v.sTax>100){$('simWarning').className='notice danger';$('simWarning').textContent='Persentase pajak tidak boleh lebih dari 100%.';return null}
+ const revenue=v.sPrice*v.sVolume,variable=v.sVariable*v.sVolume,contribution=v.sPrice-v.sVariable,ebitda=revenue-variable-fixed,operating=ebitda-v.sDep,pretax=operating-v.sInterest,tax=Math.max(0,pretax)*v.sTax/100,net=pretax-tax,bep=(fixed+v.sDep+v.sInterest)/contribution,bepRev=bep*v.sPrice,margin=net/revenue*100,roi=v.sCapital?net/v.sCapital*100:0,payback=net>0&&v.sCapital?v.sCapital/net:null;
+ $('simWarning').className='notice';$('simWarning').textContent='Model estimasi sederhana. Pajak dihitung sebagai persentase laba sebelum pajak jika positif; perlakuan pajak riil dapat berbeda.';
+ $('simTitle').textContent='Hasil • '+($('sName').value||'Skenario usaha');$('oRevenue').textContent=money(revenue);$('oProfit').textContent=money(net);$('oProfit').className=net>=0?'positive':'negative';$('oMargin').textContent=margin.toFixed(1)+'%';$('oRoi').textContent=roi.toFixed(1)+'%';$('oBep').textContent=Math.ceil(bep).toLocaleString('id-ID')+' unit';$('oPayback').textContent=payback===null?'Belum tercapai':payback.toFixed(1)+' bln';
+ const lines=[['Pendapatan penjualan',revenue],['Biaya variabel',-variable],['Margin kontribusi',revenue-variable],['Biaya tetap',-fixed],['EBITDA estimasi',ebitda],['Penyusutan',-v.sDep],['Laba operasional',operating],['Bunga pinjaman',-v.sInterest],['Laba sebelum pajak',pretax],['Estimasi pajak',-tax],['Laba bersih estimasi',net]];
+ $('profitLoss').innerHTML=lines.map(([a,b])=>`<div class="result-line"><span>${a}</span><b class="${b<0?'negative':''}">${b<0?'−':''}${money(Math.abs(b))}</b></div>`).join('');
+ const targetGap=net-v.sTargetProfit;let note=net<0?'Proyeksi menunjukkan kerugian. Tinjau harga, biaya variabel, biaya tetap, atau volume penjualan.':v.sVolume<bep?'Target volume masih di bawah BEP. Penjualan perlu ditingkatkan atau struktur biaya ditinjau.':targetGap<0?'Usaha diproyeksikan menghasilkan laba, tetapi belum mencapai target laba yang ditetapkan.':'Proyeksi mencapai atau melampaui target laba bulanan.';
+ $('feasibility').innerHTML=`<div class="result-line"><span>BEP omzet</span><b>${money(bepRev)}</b></div><div class="result-line"><span>Target laba</span><b>${money(v.sTargetProfit)}</b></div><div class="result-line"><span>Selisih terhadap target</span><b class="${targetGap>=0?'positive':'negative'}">${targetGap<0?'−':''}${money(Math.abs(targetGap))}</b></div><div class="notice ${net<0||v.sVolume<bep?'danger':targetGap<0?'warn':''}">${note}</div>`;
+ const scenarios=[['Pesimistis',.7],['Dasar',1],['Optimistis',1.3]];$('scenarioRows').innerHTML=scenarios.map(([n,f])=>{const vol=Math.round(v.sVolume*f),r=v.sPrice*vol,vc=v.sVariable*vol,pbt=r-vc-fixed-v.sDep-v.sInterest,tx=Math.max(0,pbt)*v.sTax/100,p=pbt-tx;return `<tr><td><b>${n}</b></td><td>${vol.toLocaleString('id-ID')} unit</td><td class="${p>=0?'positive':'negative'}">${money(p)}</td><td><span class="risk ${p>=0?'low':'high'}">${p>=0?'Laba':'Rugi'}</span></td></tr>`}).join('');
+ return {name:$('sName').value,inputs:v,outputs:{revenue,variable,fixed,ebitda,operating,pretax,tax,net,bep,bepRev,margin,roi,payback}};
+}
+$('simForm').addEventListener('submit',e=>{e.preventDefault();simCalc();toast('Proyeksi diperbarui')});
+window.resetSimulation=()=>{const d={sCapital:15000000,sPrice:18000,sVariable:7500,sVolume:700,sRent:1000000,sSalary:1500000,sUtilities:250000,sMarketing:200000,sOther:150000,sDep:0,sInterest:0,sTax:0,sTargetProfit:3000000};Object.entries(d).forEach(([k,v])=>$(k).value=v);$('sName').value='Usaha Contoh';simCalc()};
+window.saveSimulation=()=>{const r=simCalc();if(!r)return;data.simulations.unshift({id:uid(),date:new Date().toISOString(),...r});data.simulations=data.simulations.slice(0,30);save();renderHistory();toast('Skenario disimpan')};
+function renderHistory(){$('simulationHistory').innerHTML=data.simulations.length?'<div class="table-wrap"><table><thead><tr><th>NAMA SKENARIO</th><th>TANGGAL</th><th>OMZET</th><th>LABA BERSIH</th></tr></thead><tbody>'+data.simulations.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${new Date(s.date).toLocaleDateString('id-ID')}</td><td>${money(s.outputs.revenue)}</td><td class="${s.outputs.net>=0?'positive':'negative'}">${money(s.outputs.net)}</td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada skenario tersimpan.</div>'};
+function riskScore(x){return x.likelihood*x.impact}function riskLevel(s){return s>=20?'critical':s>=12?'high':s>=6?'medium':'low'}function riskLabel(s){return s>=20?'Ekstrem':s>=12?'Tinggi':s>=6?'Menengah':'Rendah'}
+$('riskForm').addEventListener('submit',e=>{e.preventDefault();const x={id:uid(),name:$('riskName').value.trim(),category:$('riskCategory').value,likelihood:num('riskLikelihood'),impact:num('riskImpact'),owner:$('riskOwner').value,mitigation:$('riskMitigation').value};data.risks.push(x);save();$('riskForm').reset();renderRisks();renderReports();toast('Risiko ditambahkan')});
+window.deleteRisk=id=>{if(confirm('Hapus risiko ini?')){data.risks=data.risks.filter(x=>x.id!==id);save();renderRisks();renderReports()}};
+function renderRisks(){let matrix='';for(let impact=5;impact>=1;impact--){for(let likelihood=1;likelihood<=5;likelihood++){let s=impact*likelihood,l=riskLevel(s),count=data.risks.filter(r=>r.impact===impact&&r.likelihood===likelihood).length;matrix+=`<div class="cell ${l==='low'?'g':l==='medium'?'y':l==='high'?'o':'r'}" title="Skor ${s}">${count||s}</div>`}}$('riskMatrix').innerHTML=matrix;$('riskTotal').textContent=data.risks.length;$('riskSevere').textContent=data.risks.filter(r=>riskScore(r)>=12).length;$('riskList').innerHTML=data.risks.length?'<div class="table-wrap"><table><thead><tr><th>RISIKO</th><th>KATEGORI</th><th>K × D</th><th>SKOR</th><th>LEVEL</th><th>MITIGASI / PIC</th><th></th></tr></thead><tbody>'+data.risks.slice().sort((a,b)=>riskScore(b)-riskScore(a)).map(r=>{let s=riskScore(r),l=riskLevel(s);return `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.category)}</td><td>${r.likelihood} × ${r.impact}</td><td><b>${s}/25</b></td><td><span class="risk ${l}">${riskLabel(s)}</span></td><td>${esc(r.mitigation||'Belum ditentukan')}<br><small>${esc(r.owner||'PIC belum ditentukan')}</small></td><td><button class="btn danger" onclick="deleteRisk('${r.id}')">Hapus</button></td></tr>`}).join('')+'</tbody></table></div>':'<div class="empty">Belum ada risiko terdaftar.</div>'}
+function capacityCalc(){const rate=num('cRate'),workers=num('cWorkers'),hours=num('cHours'),days=num('cDays'),eff=num('cEfficiency'),demand=num('cDemand'),stock=num('cStock'),minutes=num('cMinutes');if(eff>100||hours>24){$('capacityInsight').textContent='Efisiensi maksimal 100% dan jam kerja maksimal 24 jam.';return}const theoretical=rate*workers*hours*days,effective=theoretical*eff/100,needed=rate*hours*days*eff/100>0?Math.ceil(Math.max(0,demand-stock)/(rate*hours*days*eff/100)):0,util=effective?(demand-stock)/effective*100:0,required=Math.max(0,demand-stock),gap=effective-required;
+ $('cTheoretical').textContent=Math.floor(theoretical).toLocaleString('id-ID')+' unit';$('cEffective').textContent=Math.floor(effective).toLocaleString('id-ID')+' unit';$('cUtil').textContent=util.toFixed(1)+'%';$('cNeed').textContent=needed+' orang';
+ $('capacityInsight').className='notice '+(gap<0?'danger':util>85?'warn':'');$('capacityInsight').textContent=gap<0?'Kapasitas efektif belum mencukupi. Kekurangan sekitar '+Math.ceil(-gap).toLocaleString('id-ID')+' unit per bulan. Pertimbangkan tambahan pekerja, jam kerja, atau peningkatan produktivitas.':util>85?'Kapasitas hampir penuh. Siapkan cadangan kapasitas untuk gangguan produksi atau lonjakan permintaan.':'Kapasitas efektif diperkirakan mampu memenuhi target dengan ruang kapasitas tersisa '+Math.floor(gap).toLocaleString('id-ID')+' unit.';
+ $('capacityBreakdown').innerHTML=[['Kebutuhan setelah stok',required+' unit'],['Kapasitas efektif per pekerja',Math.floor(rate*hours*days*eff/100)+' unit'],['Estimasi kebutuhan pekerja',needed+' orang'],['Waktu proses per unit',minutes+' menit']].map(([a,b])=>`<div class="result-line"><span>${a}</span><b>${b}</b></div>`).join('');
+}
+$('capacityForm').addEventListener('submit',e=>{e.preventDefault();capacityCalc();toast('Kapasitas dihitung')});window.resetCapacity=()=>{$('capacityForm').reset();capacityCalc()};
+$('txDate').value=new Date().toISOString().slice(0,10);
+$('txForm').addEventListener('submit',e=>{e.preventDefault();const t={id:uid(),desc:$('txDesc').value.trim(),type:$('txType').value,date:$('txDate').value,amount:num('txAmount'),category:$('txCategory').value,note:$('txNote').value};if(!t.desc||!t.date||t.amount<=0)return;data.transactions.push(t);save();$('txForm').reset();$('txDate').value=new Date().toISOString().slice(0,10);renderTransactions();renderDashboard();renderReports();toast('Transaksi tersimpan')});
+window.deleteTx=id=>{if(confirm('Hapus transaksi ini?')){data.transactions=data.transactions.filter(t=>t.id!==id);save();renderTransactions();renderDashboard();renderReports()}};
+$('monthlyTarget').value=data.target;$('monthlyTarget').addEventListener('change',()=>{data.target=Math.max(0,num('monthlyTarget'));save();renderTransactions()});
+function renderTransactions(){const month=new Date().toISOString().slice(0,7),list=data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date));const inc=list.filter(t=>t.type==='income'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),exp=list.filter(t=>t.type==='expense'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),pct=data.target?inc/data.target*100:0;$('monthIncome').textContent=money(inc);$('monthExpense').textContent=money(exp);$('monthNet').textContent=money(inc-exp);$('monthNet').className=inc>=exp?'positive':'negative';$('targetPct').textContent=pct.toFixed(1)+'%';$('targetBar').style.width=Math.min(100,pct)+'%';$('monthlyTarget').value=data.target;$('txCount').textContent=list.length+' TRANSAKSI';$('txList').innerHTML=list.length?'<div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>KETERANGAN</th><th>KATEGORI</th><th>JENIS</th><th>NILAI</th><th></th></tr></thead><tbody>'+list.map(t=>`<tr><td>${esc(t.date)}</td><td><b>${esc(t.desc)}</b><br><small>${esc(t.note||'')}</small></td><td>${esc(t.category)}</td><td><span class="tag">${t.type==='income'?'Pendapatan':'Pengeluaran'}</span></td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td><td><button class="btn danger" onclick="deleteTx('${t.id}')">Hapus</button></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada transaksi yang dicatat.</div>'}
+function renderReports(){const inc=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),exp=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);$('rBusinesses').textContent=data.businesses.length;$('rIncome').textContent=money(inc);$('rExpense').textContent=money(exp);$('rRisks').textContent=data.risks.length;$('reportSummary').innerHTML=[['Jumlah transaksi',data.transactions.length],['Pendapatan kumulatif',money(inc)],['Pengeluaran kumulatif',money(exp)],['Selisih kas',money(inc-exp)],['Skenario tersimpan',data.simulations.length],['Risiko tinggi / ekstrem',data.risks.filter(r=>riskScore(r)>=12).length]].map(([a,b])=>`<div class="result-line"><span>${a}</span><b>${b}</b></div>`).join('')}
+window.exportCSV=()=>{const rows=[['Tanggal','Keterangan','Jenis','Kategori','Jumlah','Catatan'],...data.transactions.map(t=>[t.date,t.desc,t.type,t.category,t.amount,t.note||''])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('\ufeff'+csv,'usah anexa-transaksi.csv'.replace(' ',''),'text/csv;charset=utf-8');toast('CSV berhasil dibuat')};
+window.exportBackup=()=>{download(JSON.stringify({app:'UsahaNexa',version:'0.5',exportedAt:new Date().toISOString(),data},null,2),'UsahaNexa-backup.json','application/json');toast('Backup berhasil dibuat')};
+function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('restoreFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj.data||!Array.isArray(obj.data.businesses)||!Array.isArray(obj.data.transactions)||!Array.isArray(obj.data.risks))throw Error('Format tidak sesuai');if(!confirm('Pulihkan backup? Data lokal saat ini akan diganti.'))return;data={...data,...obj.data};save();$('monthlyTarget').value=data.target||0;refreshAll();toast('Backup berhasil dipulihkan')}catch(err){alert('File backup tidak valid atau rusak.')}e.target.value=''};reader.readAsText(f)});
+window.clearWorkspace=()=>{if(confirm('Yakin menghapus semua profil, transaksi, risiko, dan skenario dari perangkat ini? Tindakan ini tidak dapat dibatalkan.')){data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};save();refreshAll();toast('Data lokal dihapus')}};
+function refreshAll(){renderDashboard();renderBusinesses();renderRisks();renderTransactions();renderReports();renderHistory()}
+resetSimulation();capacityCalc();refreshAll();showPage(location.hash.slice(1)||'dashboard');
+})();
+</script>
+</body></html>

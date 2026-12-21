@@ -58,7 +58,7 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
   <button data-page="laporan"><span>▧</span> Laporan</button>
   <button data-page="pengaturan"><span>⚙</span> Pengaturan & Backup</button>
  </nav>
- <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.5 • SaaS Foundation Preview</b></div>
+ <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.6.1 • SaaS Auth Fix</b></div>
 </aside>
 <div class="mobile-overlay" id="overlay"></div>
 <div class="auth-gate" id="authGate">
@@ -258,8 +258,12 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
      } else {
        const savedOrg=(localStorage.getItem('unx_pending_org_name')||'').trim();
        const orgName=(orgInput.value||savedOrg).trim() || ((user.email||'Usaha').split('@')[0]+' Workspace');
-       const created=await client.from('organizations').insert({name:orgName,created_by:user.id}).select('id,name').single();
-       if(created.error) throw created.error; organization=created.data; localStorage.removeItem('unx_pending_org_name');
+       const created=await client.rpc('create_organization_for_current_user',{p_name:orgName});
+       if(created.error) throw created.error;
+       const row=Array.isArray(created.data)?created.data[0]:created.data;
+       if(!row||!row.organization_id) throw new Error('Organisasi berhasil diproses tetapi ID organisasi tidak diterima.');
+       organization={id:row.organization_id,name:row.organization_name};
+       localStorage.removeItem('unx_pending_org_name');
      }
      if(!organization) throw new Error('Organisasi belum ditemukan. Hubungi admin proyek.');
      gate.style.display='none';document.body.classList.remove('auth-locked');

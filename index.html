@@ -298,47 +298,58 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
    }catch(error){showMessage(error.message||'Terjadi kesalahan. Coba lagi.',true)}
    finally{submit.disabled=false;submit.textContent=mode==='signup'?'Daftar akun':'Masuk'}
  });
- logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();logout.disabled=false;if(result.error){showMessage(result.error.message,true);return}gate.style.display='grid';document.body.classList.add('auth-locked');emailLabel.textContent='';logout.style.display='none';status.textContent='● Belum masuk';setMode('login')});
+ logout.addEventListener('click',async()=>{logout.disabled=true;const result=await client.auth.signOut();logout.disabled=false;if(result.error){showMessage(result.error.message,true);return}gate.style.display='grid';document.body.classList.add('auth-locked');emailLabel.textContent='';logout.style.display='none';status.textContent='● Belum masuk';window.__USAHANEXA_WORKSPACE__=null;setMode('login')});
  client.auth.getSession().then(({data,error})=>{if(error){showMessage(error.message,true);return}if(data.session?.user)openWorkspace(data.session.user);else{gate.style.display='grid';document.body.classList.add('auth-locked');status.textContent='● Belum masuk'}});
 })();
 </script>
 <script>
 (()=> {
 const $=id=>document.getElementById(id), money=n=>'Rp'+Math.round(Number(n)||0).toLocaleString('id-ID'), num=id=>Number($(id).value)||0;
-const KEY='usah anexa_enterprise_v04'.replace(' ','');
-let data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};
-try{const old=localStorage.getItem(KEY);if(old)data={...data,...JSON.parse(old)}}catch(e){}
-let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudPending=false;
+const LEGACY_KEY='usahanexa_enterprise_v04';
+let KEY='unx_unassigned_quarantine';
+const emptyWorkspace=()=>({businesses:[],transactions:[],risks:[],simulations:[],target:10000000});
+let data=emptyWorkspace();
+// Jangan baca kunci localStorage global lama sebelum organisasi diketahui.
+// Kunci global lama sengaja dipertahankan sebagai cadangan migrasi manual.
+let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudPending=false, activeOrgId=null;
 const cloudStatus=(label)=>{const el=$('connectionStatus');if(el)el.textContent=label};
 async function pushCloud(){
- if(!cloudReady||!window.__USAHANEXA_SUPABASE__||!window.__USAHANEXA_WORKSPACE__)return;
+ if(!cloudReady||!activeOrgId||!window.__USAHANEXA_SUPABASE__||!window.__USAHANEXA_WORKSPACE__)return;
  if(cloudBusy){cloudPending=true;return;}
  cloudBusy=true;cloudPending=false;
  try{
   const client=window.__USAHANEXA_SUPABASE__, org=window.__USAHANEXA_WORKSPACE__;
+  if(org.organizationId!==activeOrgId)throw new Error('Organisasi berubah. Simpan cloud dibatalkan.');
   const result=await client.from('workspace_data').upsert({organization_id:org.organizationId,payload:data,updated_by:org.userId,updated_at:new Date().toISOString()},{onConflict:'organization_id'});
   if(result.error)throw result.error;
-  cloudStatus('● Cloud tersimpan');
- }catch(err){cloudStatus('● Sinkronisasi gagal');console.error('UsahaNexa cloud save:',err);toast('Data tersimpan lokal, tetapi cloud gagal: '+(err.message||'Periksa koneksi'));}
- finally{cloudBusy=false;if(cloudPending)pushCloud();}
+  cloudStatus('● Cloud tersinkron');
+ }catch(err){cloudStatus('● Sinkronisasi gagal');console.error('UsahaNexa cloud save:',err);toast('Data lokal aman, tetapi cloud gagal: '+(err.message||'Periksa koneksi'));}
+ finally{cloudBusy=false;if(cloudPending){cloudPending=false;pushCloud();}}
 }
-function scheduleCloudSave(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,650);cloudStatus('● Menyimpan ke cloud…');}
+function scheduleCloudSave(){if(!cloudReady||!activeOrgId)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,650);cloudStatus('● Menyimpan ke cloud…');}
 async function connectWorkspaceCloud(){
- if(cloudReady||!window.__USAHANEXA_SUPABASE__||!window.__USAHANEXA_WORKSPACE__)return;
  const client=window.__USAHANEXA_SUPABASE__,org=window.__USAHANEXA_WORKSPACE__;
- cloudStatus('● Memuat data cloud…');
+ if(!client||!org||!org.organizationId)return;
+ clearTimeout(cloudTimer);cloudReady=false;activeOrgId=org.organizationId;
+ KEY='unx_workspace_'+org.organizationId;
+ // Isolasi memori segera saat akun/organisasi berganti.
+ data=emptyWorkspace();refreshAll();cloudStatus('● Memuat data cloud…');
  try{
   const result=await client.from('workspace_data').select('payload').eq('organization_id',org.organizationId).maybeSingle();
   if(result.error)throw result.error;
   if(result.data&&result.data.payload&&typeof result.data.payload==='object'){
-   data={...data,...result.data.payload};
-   localStorage.setItem(KEY,JSON.stringify(data));
-   refreshAll();
-   cloudReady=true;cloudStatus('● Cloud tersinkron');
+   // Cloud adalah sumber utama; jangan merge dengan data perangkat yang mungkin milik akun lain.
+   data={...emptyWorkspace(),...result.data.payload};
   }else{
-   cloudReady=true;await pushCloud();
+   // Jika organisasi belum punya row cloud, hanya gunakan cache yang memang ber-key organisasi ini.
+   const scoped=localStorage.getItem(KEY);
+   if(scoped){try{data={...emptyWorkspace(),...JSON.parse(scoped)}}catch(_){data=emptyWorkspace()}}
+   // Kunci legacy global tidak pernah diunggah otomatis karena pemiliknya tidak dapat dipastikan.
   }
- }catch(err){cloudReady=false;cloudStatus('● Cloud belum siap');console.error('UsahaNexa cloud load:',err);toast('Cloud belum tersambung. Jalankan SQL Cloud Sync v0.7 di Supabase.');}
+  localStorage.setItem(KEY,JSON.stringify(data));refreshAll();cloudReady=true;
+  if(!result.data)await pushCloud();else cloudStatus('● Cloud tersinkron');
+  if(localStorage.getItem(LEGACY_KEY))toast('Cadangan lokal lama terdeteksi. Pulihkan hanya setelah memastikan akun pemiliknya benar.');
+ }catch(err){cloudReady=false;cloudStatus('● Cloud belum siap');console.error('UsahaNexa cloud load:',err);toast('Cloud gagal dimuat. Data lokal tiap organisasi tidak dicampur.');}
 }
 window.addEventListener('usahanexa:workspace-ready',connectWorkspaceCloud);
 if(window.__USAHANEXA_WORKSPACE__)connectWorkspaceCloud();

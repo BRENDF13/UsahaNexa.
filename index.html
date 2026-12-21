@@ -58,7 +58,7 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
   <button data-page="laporan"><span>▧</span> Laporan</button>
   <button data-page="pengaturan"><span>⚙</span> Pengaturan & Backup</button>
  </nav>
- <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.6.1 • SaaS Auth Fix</b></div>
+ <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.7 • Cloud Sync</b></div>
 </aside>
 <div class="mobile-overlay" id="overlay"></div>
 <div class="auth-gate" id="authGate">
@@ -96,7 +96,7 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
    </div>
    <div class="grid cols equal" style="margin-top:13px">
     <div class="panel"><div class="panel-head"><h2>Modul workspace</h2><small>QUICK ACCESS</small></div><div class="progress-row"><div class="progress-meta"><span>Simulasi keuangan</span><b>Proyeksi & BEP</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Analisis risiko</span><b>Matriks 5 × 5</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Kapasitas operasional</span><b>Produksi & tenaga kerja</b></div><div class="track"><i style="width:100%"></i></div></div><div class="progress-row"><div class="progress-meta"><span>Pantau kinerja</span><b>Transaksi & target</b></div><div class="track"><i style="width:100%"></i></div></div></div>
-    <div class="panel"><div class="panel-head"><h2>Catatan workspace</h2><span class="tag">LOCAL-FIRST</span></div><p class="small-muted">Versi ini menyimpan data pada browser/perangkat melalui localStorage. Data tidak otomatis tersinkron ke perangkat lain. Gunakan menu Pengaturan & Backup untuk mengunduh salinan data secara berkala.</p><div class="notice">Saran: mulai dengan membuat profil usaha, kemudian isi simulasi, risiko, kapasitas, dan transaksi aktual agar ringkasan dashboard menjadi bermakna.</div></div>
+    <div class="panel"><div class="panel-head"><h2>Catatan workspace</h2><span class="tag">CLOUD SYNC</span></div><p class="small-muted">Data workspace disimpan di Supabase dan disinkronkan antarperangkat. Salinan lokal tetap digunakan sebagai cache sementara. Gunakan menu Pengaturan & Backup untuk mengunduh salinan data secara berkala.</p><div class="notice">Saran: mulai dengan membuat profil usaha, kemudian isi simulasi, risiko, kapasitas, dan transaksi aktual agar ringkasan dashboard menjadi bermakna.</div></div>
    </div>
   </section>
 
@@ -272,6 +272,7 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
      status.title='Organisasi: '+organization.name+' | Peran: '+(membership?.role||'owner');
      window.__USAHANEXA_SUPABASE__=client;
      window.__USAHANEXA_WORKSPACE__={organizationId:organization.id,organizationName:organization.name,role:membership?.role||'owner',userId:user.id};
+     window.dispatchEvent(new CustomEvent('usahanexa:workspace-ready',{detail:window.__USAHANEXA_WORKSPACE__}));
    }catch(error){
      gate.style.display='grid';document.body.classList.add('auth-locked');
      status.textContent='● Perlu pemeriksaan';
@@ -307,7 +308,41 @@ const $=id=>document.getElementById(id), money=n=>'Rp'+Math.round(Number(n)||0).
 const KEY='usah anexa_enterprise_v04'.replace(' ','');
 let data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};
 try{const old=localStorage.getItem(KEY);if(old)data={...data,...JSON.parse(old)}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus')?.textContent}catch(e){}};
+let cloudReady=false, cloudTimer=null, cloudBusy=false, cloudPending=false;
+const cloudStatus=(label)=>{const el=$('connectionStatus');if(el)el.textContent=label};
+async function pushCloud(){
+ if(!cloudReady||!window.__USAHANEXA_SUPABASE__||!window.__USAHANEXA_WORKSPACE__)return;
+ if(cloudBusy){cloudPending=true;return;}
+ cloudBusy=true;cloudPending=false;
+ try{
+  const client=window.__USAHANEXA_SUPABASE__, org=window.__USAHANEXA_WORKSPACE__;
+  const result=await client.from('workspace_data').upsert({organization_id:org.organizationId,payload:data,updated_by:org.userId,updated_at:new Date().toISOString()},{onConflict:'organization_id'});
+  if(result.error)throw result.error;
+  cloudStatus('● Cloud tersimpan');
+ }catch(err){cloudStatus('● Sinkronisasi gagal');console.error('UsahaNexa cloud save:',err);toast('Data tersimpan lokal, tetapi cloud gagal: '+(err.message||'Periksa koneksi'));}
+ finally{cloudBusy=false;if(cloudPending)pushCloud();}
+}
+function scheduleCloudSave(){if(!cloudReady)return;clearTimeout(cloudTimer);cloudTimer=setTimeout(pushCloud,650);cloudStatus('● Menyimpan ke cloud…');}
+async function connectWorkspaceCloud(){
+ if(cloudReady||!window.__USAHANEXA_SUPABASE__||!window.__USAHANEXA_WORKSPACE__)return;
+ const client=window.__USAHANEXA_SUPABASE__,org=window.__USAHANEXA_WORKSPACE__;
+ cloudStatus('● Memuat data cloud…');
+ try{
+  const result=await client.from('workspace_data').select('payload').eq('organization_id',org.organizationId).maybeSingle();
+  if(result.error)throw result.error;
+  if(result.data&&result.data.payload&&typeof result.data.payload==='object'){
+   data={...data,...result.data.payload};
+   localStorage.setItem(KEY,JSON.stringify(data));
+   refreshAll();
+   cloudReady=true;cloudStatus('● Cloud tersinkron');
+  }else{
+   cloudReady=true;await pushCloud();
+  }
+ }catch(err){cloudReady=false;cloudStatus('● Cloud belum siap');console.error('UsahaNexa cloud load:',err);toast('Cloud belum tersambung. Jalankan SQL Cloud Sync v0.7 di Supabase.');}
+}
+window.addEventListener('usahanexa:workspace-ready',connectWorkspaceCloud);
+if(window.__USAHANEXA_WORKSPACE__)connectWorkspaceCloud();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus')?.textContent}catch(e){}scheduleCloudSave();};
 const toast=msg=>{const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.style.display='none',2300)};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -367,7 +402,7 @@ $('monthlyTarget').value=data.target;$('monthlyTarget').addEventListener('change
 function renderTransactions(){const month=new Date().toISOString().slice(0,7),list=data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date));const inc=list.filter(t=>t.type==='income'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),exp=list.filter(t=>t.type==='expense'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),pct=data.target?inc/data.target*100:0;$('monthIncome').textContent=money(inc);$('monthExpense').textContent=money(exp);$('monthNet').textContent=money(inc-exp);$('monthNet').className=inc>=exp?'positive':'negative';$('targetPct').textContent=pct.toFixed(1)+'%';$('targetBar').style.width=Math.min(100,pct)+'%';$('monthlyTarget').value=data.target;$('txCount').textContent=list.length+' TRANSAKSI';$('txList').innerHTML=list.length?'<div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>KETERANGAN</th><th>KATEGORI</th><th>JENIS</th><th>NILAI</th><th></th></tr></thead><tbody>'+list.map(t=>`<tr><td>${esc(t.date)}</td><td><b>${esc(t.desc)}</b><br><small>${esc(t.note||'')}</small></td><td>${esc(t.category)}</td><td><span class="tag">${t.type==='income'?'Pendapatan':'Pengeluaran'}</span></td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td><td><button class="btn danger" onclick="deleteTx('${t.id}')">Hapus</button></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada transaksi yang dicatat.</div>'}
 function renderReports(){const inc=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),exp=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);$('rBusinesses').textContent=data.businesses.length;$('rIncome').textContent=money(inc);$('rExpense').textContent=money(exp);$('rRisks').textContent=data.risks.length;$('reportSummary').innerHTML=[['Jumlah transaksi',data.transactions.length],['Pendapatan kumulatif',money(inc)],['Pengeluaran kumulatif',money(exp)],['Selisih kas',money(inc-exp)],['Skenario tersimpan',data.simulations.length],['Risiko tinggi / ekstrem',data.risks.filter(r=>riskScore(r)>=12).length]].map(([a,b])=>`<div class="result-line"><span>${a}</span><b>${b}</b></div>`).join('')}
 window.exportCSV=()=>{const rows=[['Tanggal','Keterangan','Jenis','Kategori','Jumlah','Catatan'],...data.transactions.map(t=>[t.date,t.desc,t.type,t.category,t.amount,t.note||''])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('\ufeff'+csv,'usah anexa-transaksi.csv'.replace(' ',''),'text/csv;charset=utf-8');toast('CSV berhasil dibuat')};
-window.exportBackup=()=>{download(JSON.stringify({app:'UsahaNexa',version:'0.5',exportedAt:new Date().toISOString(),data},null,2),'UsahaNexa-backup.json','application/json');toast('Backup berhasil dibuat')};
+window.exportBackup=()=>{download(JSON.stringify({app:'UsahaNexa',version:'0.7',exportedAt:new Date().toISOString(),data},null,2),'UsahaNexa-backup.json','application/json');toast('Backup berhasil dibuat')};
 function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 $('restoreFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj.data||!Array.isArray(obj.data.businesses)||!Array.isArray(obj.data.transactions)||!Array.isArray(obj.data.risks))throw Error('Format tidak sesuai');if(!confirm('Pulihkan backup? Data lokal saat ini akan diganti.'))return;data={...data,...obj.data};save();$('monthlyTarget').value=data.target||0;refreshAll();toast('Backup berhasil dipulihkan')}catch(err){alert('File backup tidak valid atau rusak.')}e.target.value=''};reader.readAsText(f)});
 window.clearWorkspace=()=>{if(confirm('Yakin menghapus semua profil, transaksi, risiko, dan skenario dari perangkat ini? Tindakan ini tidak dapat dibatalkan.')){data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};save();refreshAll();toast('Data lokal dihapus')}};

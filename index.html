@@ -413,10 +413,33 @@ $('monthlyTarget').value=data.target;$('monthlyTarget').addEventListener('change
 function renderTransactions(){const month=new Date().toISOString().slice(0,7),list=data.transactions.slice().sort((a,b)=>b.date.localeCompare(a.date));const inc=list.filter(t=>t.type==='income'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),exp=list.filter(t=>t.type==='expense'&&t.date.startsWith(month)).reduce((s,t)=>s+t.amount,0),pct=data.target?inc/data.target*100:0;$('monthIncome').textContent=money(inc);$('monthExpense').textContent=money(exp);$('monthNet').textContent=money(inc-exp);$('monthNet').className=inc>=exp?'positive':'negative';$('targetPct').textContent=pct.toFixed(1)+'%';$('targetBar').style.width=Math.min(100,pct)+'%';$('monthlyTarget').value=data.target;$('txCount').textContent=list.length+' TRANSAKSI';$('txList').innerHTML=list.length?'<div class="table-wrap"><table><thead><tr><th>TANGGAL</th><th>KETERANGAN</th><th>KATEGORI</th><th>JENIS</th><th>NILAI</th><th></th></tr></thead><tbody>'+list.map(t=>`<tr><td>${esc(t.date)}</td><td><b>${esc(t.desc)}</b><br><small>${esc(t.note||'')}</small></td><td>${esc(t.category)}</td><td><span class="tag">${t.type==='income'?'Pendapatan':'Pengeluaran'}</span></td><td class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</td><td><button class="btn danger" onclick="deleteTx('${t.id}')">Hapus</button></td></tr>`).join('')+'</tbody></table></div>':'<div class="empty">Belum ada transaksi yang dicatat.</div>'}
 function renderReports(){const inc=data.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0),exp=data.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);$('rBusinesses').textContent=data.businesses.length;$('rIncome').textContent=money(inc);$('rExpense').textContent=money(exp);$('rRisks').textContent=data.risks.length;$('reportSummary').innerHTML=[['Jumlah transaksi',data.transactions.length],['Pendapatan kumulatif',money(inc)],['Pengeluaran kumulatif',money(exp)],['Selisih kas',money(inc-exp)],['Skenario tersimpan',data.simulations.length],['Risiko tinggi / ekstrem',data.risks.filter(r=>riskScore(r)>=12).length]].map(([a,b])=>`<div class="result-line"><span>${a}</span><b>${b}</b></div>`).join('')}
 window.exportCSV=()=>{const rows=[['Tanggal','Keterangan','Jenis','Kategori','Jumlah','Catatan'],...data.transactions.map(t=>[t.date,t.desc,t.type,t.category,t.amount,t.note||''])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('\ufeff'+csv,'usah anexa-transaksi.csv'.replace(' ',''),'text/csv;charset=utf-8');toast('CSV berhasil dibuat')};
-window.exportBackup=()=>{download(JSON.stringify({app:'UsahaNexa',version:'0.7',exportedAt:new Date().toISOString(),data},null,2),'UsahaNexa-backup.json','application/json');toast('Backup berhasil dibuat')};
+window.exportBackup=()=>{
+ const org=window.__USAHANEXA_WORKSPACE__||{};
+ const backup={app:'UsahaNexa',version:'0.8.1',exportedAt:new Date().toISOString(),organizationId:org.organizationId||null,organizationName:org.organizationName||null,data};
+ download(JSON.stringify(backup,null,2),'UsahaNexa-backup.json','application/json');
+ toast('Backup berhasil dibuat');
+};
 function download(content,name,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$('restoreFile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj.data||!Array.isArray(obj.data.businesses)||!Array.isArray(obj.data.transactions)||!Array.isArray(obj.data.risks))throw Error('Format tidak sesuai');if(!confirm('Pulihkan backup? Data lokal saat ini akan diganti.'))return;data={...data,...obj.data};save();$('monthlyTarget').value=data.target||0;refreshAll();toast('Backup berhasil dipulihkan')}catch(err){alert('File backup tidak valid atau rusak.')}e.target.value=''};reader.readAsText(f)});
-window.clearWorkspace=()=>{if(confirm('Yakin menghapus semua profil, transaksi, risiko, dan skenario dari perangkat ini? Tindakan ini tidak dapat dibatalkan.')){data={businesses:[],transactions:[],risks:[],simulations:[],target:10000000};save();refreshAll();toast('Data lokal dihapus')}};
+$('restoreFile').addEventListener('change',e=>{
+ const f=e.target.files[0];if(!f)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   if(!obj.data||!Array.isArray(obj.data.businesses)||!Array.isArray(obj.data.transactions)||!Array.isArray(obj.data.risks)||!Array.isArray(obj.data.simulations))throw Error('Format backup tidak sesuai.');
+   const currentOrg=window.__USAHANEXA_WORKSPACE__?.organizationId||null;
+   if(obj.organizationId&&currentOrg&&obj.organizationId!==currentOrg)throw Error('Backup ini berasal dari organisasi lain. Pemulihan dibatalkan agar data antar-akun tidak tercampur.');
+   if(!obj.organizationId&&!confirm('Backup lama tidak memiliki identitas organisasi. Pastikan file ini benar-benar milik akun yang sedang login. Lanjutkan?'))return;
+   if(!confirm('Pulihkan backup ke organisasi yang sedang login? Data workspace saat ini akan diganti di perangkat dan cloud.'))return;
+   data={...emptyWorkspace(),...obj.data};
+   save();$('monthlyTarget').value=data.target||0;refreshAll();
+   toast('Backup dipulihkan. Menunggu sinkronisasi cloud…');
+  }catch(err){alert(err.message||'File backup tidak valid atau rusak.')}
+  finally{e.target.value=''}
+ };
+ reader.readAsText(f);
+});
+window.clearWorkspace=()=>{if(confirm('PERINGATAN: Hapus seluruh data workspace yang sedang login? Data akan dihapus dari perangkat dan dikirim ke cloud, sehingga perangkat lain juga akan kehilangan data. Pastikan sudah mengunduh backup. Tindakan ini tidak dapat dibatalkan.')){data=emptyWorkspace();save();refreshAll();toast('Penghapusan diminta. Menunggu sinkronisasi cloud…')}};
 function refreshAll(){renderDashboard();renderBusinesses();renderRisks();renderTransactions();renderReports();renderHistory()}
 resetSimulation();capacityCalc();refreshAll();showPage(location.hash.slice(1)||'dashboard');
 })();

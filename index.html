@@ -24,6 +24,11 @@ main{margin-left:252px;min-height:100vh}.topbar{height:66px;background:#fff;bord
 footer{text-align:center;color:#9ba7ad;font-size:9px;padding:25px 10px}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d4e;color:#fff;padding:11px 16px;border-radius:9px;font-size:11px;box-shadow:0 8px 30px #0002;z-index:50;display:none;max-width:90%;text-align:center}
 .mobile-overlay{display:none}
+/* v0.8.3: keep workspace hidden until the organization cloud payload is ready */
+body.workspace-loading .wrap,body.workspace-loading footer{visibility:hidden}
+.workspace-loading-note{display:none;position:fixed;z-index:90;inset:66px 0 0 252px;align-items:center;justify-content:center;background:var(--bg);color:var(--muted);font-size:12px;text-align:center;padding:24px}
+body.workspace-loading .workspace-loading-note{display:flex}
+@media(max-width:720px){.workspace-loading-note{inset:57px 0 0 0}}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.split{grid-template-columns:1fr}}
 @media(max-width:720px){.sidebar{transform:translateX(-105%);width:265px;box-shadow:12px 0 30px #0002}.sidebar.open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#0b1d2c88;z-index:19}main{margin-left:0}.topbar{height:57px;padding:0 14px;gap:10px}#menu{display:block}.top-right{margin-left:auto}.local-state{font-size:9px;padding:6px 8px}.wrap{padding:19px 13px 30px}.page-head{display:block}.page-head .actions{margin-top:13px}.page h1{font-size:22px}.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:17px}.panel{padding:13px}.cols.equal{grid-template-columns:1fr}.chart{height:175px;gap:7px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.split{grid-template-columns:1fr}.actions .btn{flex:1}.topbar .crumb{font-size:10px}}
 @media(max-width:350px){.kpis{grid-template-columns:1fr}.top-right .local-state{display:none}}
@@ -58,7 +63,7 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
   <button data-page="laporan"><span>▧</span> Laporan</button>
   <button data-page="pengaturan"><span>⚙</span> Pengaturan & Backup</button>
  </nav>
- <div class="side-bottom">Workspace lokal aktif<br>Data tersimpan di perangkat ini.<br><b>Build 0.7 • Cloud Sync</b></div>
+ <div class="side-bottom">Workspace siap dimuat<br>Data organisasi dimuat dari Supabase setelah login.<br><b>Build 0.8.4 • Cloud Sync</b></div>
 </aside>
 <div class="mobile-overlay" id="overlay"></div>
 <div class="auth-gate" id="authGate">
@@ -74,11 +79,12 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
    <button class="auth-submit" id="authSubmit" type="submit">Masuk</button>
   </form>
   <div class="auth-message" id="authMessage" role="status"></div>
-  <div class="auth-note">Akun menggunakan autentikasi Supabase. Jangan bagikan password atau Secret Key kepada siapa pun. Data modul v0.5 masih tersimpan lokal sampai sinkronisasi cloud tiap modul diselesaikan.</div>
+  <div class="auth-note">Akun menggunakan autentikasi Supabase. Jangan bagikan password atau Secret Key kepada siapa pun. Data workspace organisasi dimuat dari Supabase setelah kamu masuk.</div>
  </div>
 </div>
 
 <main>
+ <div class="workspace-loading-note" id="workspaceLoadingNote">Mengambil data workspace dari cloud…</div>
  <header class="topbar"><button id="menu">☰</button><div class="crumb">Workspace / <b id="crumb">Ringkasan</b></div><div class="top-right"><span class="local-state" id="connectionStatus">● Menyiapkan koneksi</span><div class="auth-user"><small id="signedInEmail"></small><button class="auth-logout" id="logoutButton" type="button" style="display:none">Keluar</button></div><div class="avatar">FG</div></div></header>
  <div class="wrap">
   <section class="page active" id="dashboard">
@@ -212,10 +218,10 @@ body.auth-locked main,body.auth-locked .sidebar,body.auth-locked .mobile-overlay
   <section class="page" id="pengaturan">
    <div class="page-head"><div><div class="eyebrow">WORKSPACE SETTINGS</div><h1>Pengaturan & Backup</h1><p class="lead">Atur preferensi workspace dan kelola salinan data lokal.</p></div></div>
    <div class="grid cols equal">
-    <div class="panel"><div class="panel-head"><h2>Informasi workspace</h2><small>ABOUT</small></div><div class="result-line"><span>Nama aplikasi</span><b>UsahaNexa</b></div><div class="result-line"><span>Versi</span><b>0.5 SaaS Foundation Preview</b></div><div class="result-line"><span>Mode penyimpanan</span><b>Browser lokal</b></div><div class="result-line"><span>Arsitektur</span><b>Multi-tenant SaaS</b></div><div class="result-line"><span>Database online</span><b>Menunggu konfigurasi Supabase</b></div><div class="notice warn">Ini adalah tahap fondasi SaaS. File ini masih berjalan dalam mode lokal; login, sinkronisasi cloud, dan pemisahan data antar-akun belum aktif sampai proyek Supabase dibuat, SQL dijalankan, dan konfigurasi publik ditambahkan.</div></div>
+    <div class="panel"><div class="panel-head"><h2>Informasi workspace</h2><small>ABOUT</small></div><div class="result-line"><span>Nama aplikasi</span><b>UsahaNexa</b></div><div class="result-line"><span>Versi</span><b>0.8.4 Cloud Sync</b></div><div class="result-line"><span>Mode penyimpanan</span><b>Supabase Cloud + cache lokal</b></div><div class="result-line"><span>Arsitektur</span><b>Multi-tenant SaaS</b></div><div class="result-line"><span>Database online</span><b>Terhubung melalui konfigurasi Supabase</b></div><div class="notice warn">UsahaNexa menggunakan Supabase Authentication dan penyimpanan workspace berbasis organisasi. Data cloud dimuat setelah login; cache lokal hanya digunakan untuk mendukung pengalaman aplikasi.</div></div>
     <div class="panel"><div class="panel-head"><h2>Backup & pemulihan</h2><small>BACKUP / RESTORE</small></div><p class="small-muted">Ekspor seluruh data ke file JSON. Untuk memulihkan, pilih file backup UsahaNexa yang pernah diunduh. Data yang ada akan diganti dengan isi backup.</p><div class="form-actions"><button class="btn primary" onclick="exportBackup()">Unduh backup</button><label class="btn" for="restoreFile">Pulihkan dari file</label><input id="restoreFile" type="file" accept=".json,application/json" style="display:none"></div><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><button class="btn danger" onclick="clearWorkspace()">Hapus semua data lokal</button></div>
    </div>
-   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Fondasi SaaS multi-pengguna</h2><span class="tag">V0.5 FOUNDATION</span></div><div class="grid cols equal"><div><b style="font-size:11px">Pemisahan data setiap organisasi</b><p class="small-muted">Setiap bisnis memiliki organization_id. Keanggotaan dan peran owner, admin, manager, serta staff diatur di database.</p><b style="font-size:11px">Modul inti yang disiapkan</b><p class="small-muted">Produk, stok, pelanggan, pemasok, penjualan, pembelian, pembayaran, pengeluaran, dan jurnal keuangan disiapkan dalam skema relasional.</p></div><div><b style="font-size:11px">Keamanan tenant</b><p class="small-muted">Row Level Security (RLS) membatasi data berdasarkan organisasi yang diikuti pengguna. Kunci service_role tidak boleh dimasukkan ke HTML/browser.</p><b style="font-size:11px">Tahap selanjutnya</b><p class="small-muted">Buat proyek Supabase, jalankan file SQL, aktifkan email authentication, lalu hubungkan aplikasi menggunakan URL proyek dan anon/publishable key.</p></div></div></div><div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Rencana integrasi berikutnya</h2><span class="tag">ROADMAP</span></div><div class="grid cols equal"><div><b style="font-size:11px">Supabase Authentication</b><p class="small-muted">Registrasi, login, dan pengelolaan sesi pengguna.</p><b style="font-size:11px">Supabase Database</b><p class="small-muted">Sinkronisasi profil usaha, transaksi, risiko, dan simulasi lintas perangkat.</p></div><div><b style="font-size:11px">GitHub & Vercel</b><p class="small-muted">Kontrol versi kode dan publikasi website agar dapat diakses melalui tautan.</p><b style="font-size:11px">Keamanan & validasi</b><p class="small-muted">Aturan akses data, validasi input, dan pengujian sebelum digunakan secara publik.</p></div></div></div>
+   <div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Fondasi SaaS multi-pengguna</h2><span class="tag">V0.8.4 CLOUD FOUNDATION</span></div><div class="grid cols equal"><div><b style="font-size:11px">Pemisahan data setiap organisasi</b><p class="small-muted">Setiap bisnis memiliki organization_id. Keanggotaan dan peran owner, admin, manager, serta staff diatur di database.</p><b style="font-size:11px">Modul inti yang disiapkan</b><p class="small-muted">Produk, stok, pelanggan, pemasok, penjualan, pembelian, pembayaran, pengeluaran, dan jurnal keuangan disiapkan dalam skema relasional.</p></div><div><b style="font-size:11px">Keamanan tenant</b><p class="small-muted">Row Level Security (RLS) membatasi data berdasarkan organisasi yang diikuti pengguna. Kunci service_role tidak boleh dimasukkan ke HTML/browser.</p><b style="font-size:11px">Tahap selanjutnya</b><p class="small-muted">Buat proyek Supabase, jalankan file SQL, aktifkan email authentication, lalu hubungkan aplikasi menggunakan URL proyek dan anon/publishable key.</p></div></div></div><div class="panel" style="margin-top:13px"><div class="panel-head"><h2>Rencana integrasi berikutnya</h2><span class="tag">ROADMAP</span></div><div class="grid cols equal"><div><b style="font-size:11px">Supabase Authentication</b><p class="small-muted">Registrasi, login, dan pengelolaan sesi pengguna.</p><b style="font-size:11px">Supabase Database</b><p class="small-muted">Sinkronisasi profil usaha, transaksi, risiko, dan simulasi lintas perangkat.</p></div><div><b style="font-size:11px">GitHub & Vercel</b><p class="small-muted">Kontrol versi kode dan publikasi website agar dapat diakses melalui tautan.</p><b style="font-size:11px">Keamanan & validasi</b><p class="small-muted">Aturan akses data, validasi input, dan pengujian sebelum digunakan secara publik.</p></div></div></div>
   </section>
   <footer>© 2026 UsahaNexa · Designed & Developed by Frenky Gusman</footer>
  </div>
@@ -331,9 +337,11 @@ async function connectWorkspaceCloud(){
  const client=window.__USAHANEXA_SUPABASE__,org=window.__USAHANEXA_WORKSPACE__;
  if(!client||!org||!org.organizationId)return;
  clearTimeout(cloudTimer);cloudReady=false;activeOrgId=org.organizationId;
+ document.body.classList.add('workspace-loading');
+ $('workspaceLoadingNote').textContent='Mengambil data workspace dari cloud…';
  KEY='unx_workspace_'+org.organizationId;
- // Isolasi memori segera saat akun/organisasi berganti.
- data=emptyWorkspace();refreshAll();cloudStatus('● Memuat data cloud…');
+ // Isolasi memori segera saat akun/organisasi berganti; keep UI covered until fetch completes.
+ data=emptyWorkspace();cloudStatus('● Memuat data cloud…');
  try{
   const result=await client.from('workspace_data').select('payload').eq('organization_id',org.organizationId).maybeSingle();
   if(result.error)throw result.error;
@@ -346,10 +354,10 @@ async function connectWorkspaceCloud(){
    if(scoped){try{data={...emptyWorkspace(),...JSON.parse(scoped)}}catch(_){data=emptyWorkspace()}}
    // Kunci legacy global tidak pernah diunggah otomatis karena pemiliknya tidak dapat dipastikan.
   }
-  localStorage.setItem(KEY,JSON.stringify(data));refreshAll();if(typeof window.applyCapacityWorkspace==='function')window.applyCapacityWorkspace();const rememberedPage=localStorage.getItem('unx_last_page_'+org.organizationId)||location.hash.slice(1)||'dashboard';showPage(rememberedPage);cloudReady=true;
+  localStorage.setItem(KEY,JSON.stringify(data));if(typeof window.applyCapacityWorkspace==='function')window.applyCapacityWorkspace();const rememberedPage=localStorage.getItem('unx_last_page_'+org.organizationId)||location.hash.slice(1)||'dashboard';showPage(rememberedPage);cloudReady=true;document.body.classList.remove('workspace-loading');
   if(!result.data)await pushCloud();else cloudStatus('● Cloud tersinkron');
-  if(localStorage.getItem(LEGACY_KEY))toast('Cadangan lokal lama terdeteksi. Pulihkan hanya setelah memastikan akun pemiliknya benar.');
- }catch(err){cloudReady=false;cloudStatus('● Cloud belum siap');console.error('UsahaNexa cloud load:',err);toast('Cloud gagal dimuat. Data lokal tiap organisasi tidak dicampur.');}
+  if(localStorage.getItem(LEGACY_KEY)&&!localStorage.getItem('unx_legacy_notice_'+org.organizationId)){localStorage.setItem('unx_legacy_notice_'+org.organizationId,'1');toast('Cadangan lokal lama terdeteksi. Tidak ada data yang dipulihkan otomatis.');}
+ }catch(err){cloudReady=false;document.body.classList.remove('workspace-loading');cloudStatus('● Cloud belum siap');console.error('UsahaNexa cloud load:',err);toast('Cloud gagal dimuat. Data lokal tiap organisasi tidak dicampur.');}
 }
 window.addEventListener('usahanexa:workspace-ready',connectWorkspaceCloud);
 if(window.__USAHANEXA_WORKSPACE__)connectWorkspaceCloud();
@@ -420,7 +428,7 @@ function renderReports(){const inc=data.transactions.filter(t=>t.type==='income'
 window.exportCSV=()=>{const rows=[['Tanggal','Keterangan','Jenis','Kategori','Jumlah','Catatan'],...data.transactions.map(t=>[t.date,t.desc,t.type,t.category,t.amount,t.note||''])];const csv=rows.map(r=>r.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';')).join('\r\n');download('\ufeff'+csv,'usah anexa-transaksi.csv'.replace(' ',''),'text/csv;charset=utf-8');toast('CSV berhasil dibuat')};
 window.exportBackup=()=>{
  const org=window.__USAHANEXA_WORKSPACE__||{};
- const backup={app:'UsahaNexa',version:'0.8.1',exportedAt:new Date().toISOString(),organizationId:org.organizationId||null,organizationName:org.organizationName||null,data};
+ const backup={app:'UsahaNexa',version:'0.8.4',exportedAt:new Date().toISOString(),organizationId:org.organizationId||null,organizationName:org.organizationName||null,data};
  download(JSON.stringify(backup,null,2),'UsahaNexa-backup.json','application/json');
  toast('Backup berhasil dibuat');
 };
